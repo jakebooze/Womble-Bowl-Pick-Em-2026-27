@@ -258,7 +258,20 @@ function matchTeam(g,v){const n=norm(v);if(!n)return null;const ts=teamsFor(g);r
 function gamesFor(h){const n=norm(h);if(!n)return [];
   const ex=G.filter(g=>norm(g.id)===n||norm(colName(g))===n);if(ex.length)return ex;
   return G.filter(g=>norm(g.bowl)===n||norm(g.bowl)===n.replace(/bowl$/,"")+"bowl")}
+function loadForm(rows,hdr){const ni=hdr.findIndex(h=>norm(h)==="name"),pi=hdr.findIndex(h=>norm(h)==="picks"),ti=hdr.findIndex(h=>norm(h)==="timestamp");
+  SKIP=[];const by=new Map();
+  for(const r of rows.slice(1)){const name=(r[ni]||"").trim();if(!name)continue;const p={};
+    for(const ln of String(r[pi]||"").split(/\n/)){const m=ln.trim().match(/^(\d+)\.\s*(.+):\s*(.+)$/);if(!m)continue;
+      const num=+m[1],lab=m[2],v=m[3];let gs=gamesFor(lab);const gn=G[num-1];
+      if(gn&&norm(lab).startsWith(norm(gn.bowl)))gs=[gn,...gs.filter(g=>g!==gn)];
+      if(!gs.length)gs=G.filter(g=>norm(lab).startsWith(norm(g.bowl)));
+      let hit=null;for(const g of gs){if(p[g.id])continue;const t=matchTeam(g,v);if(t){hit=[g,t];break}}
+      if(hit)p[hit[0].id]=hit[1];else SKIP.push(`${name}: "${lab}" = "${v}"`)}
+    const ts=ti>=0?Date.parse(r[ti])||0:0,k=norm(name),old=by.get(k);
+    if(!old||ts>=old.ts)by.set(k,{name,p,ts})}
+  return [...by.values()]}
 function loadSheet(text){const rows=parseCSV(text).filter(r=>r.some(c=>c.trim()));if(rows.length<2)return [];
+  if(rows[0].some(h=>norm(h)==="picks")&&rows[0].some(h=>norm(h)==="name"))return loadForm(rows,rows[0]);
   const hdr=rows[0],cols=hdr.map((h,i)=>i?gamesFor(h):[]);SKIP=[];const out=[];
   for(const r of rows.slice(1)){const name=(r[0]||"").trim();if(!name)continue;const p={};
     r.forEach((v,i)=>{if(!i||!String(v).trim())return;const gs=cols[i];let hit=null;
