@@ -294,7 +294,10 @@ function loadSheet(text){const rows=parseCSV(text).filter(r=>r.some(c=>c.trim())
       if(hit)p[hit[0].id]=hit[1];else SKIP.push(`${name}: "${hdr[i]}" = "${v}"`)});
     out.push({name,p})}
   if(SKIP.length)console.warn("Picks not counted:\n"+SKIP.join("\n"));return out}
-fetch("picks.csv",{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{if(!t)return;E=loadSheet(t);render()}).catch(()=>{});
+// Live picks: the form responses sheet, published to the web as CSV. picks.csv in the repo is the backup.
+const SHEET_CSV="https://docs.google.com/spreadsheets/d/e/2PACX-1vSqZxbiKSRAcLXtmdpRxnBFiqRVIebhX0C1WtW3BjQ_Tirvl9GPEDJ6zgcYSe1GcOxam6MfJ5ERInAZ/pub?output=csv";
+const getCSV=(u,ms)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);return fetch(u,{cache:"no-store",signal:c.signal}).then(r=>r.ok?r.text():"").then(x=>{clearTimeout(t);return /^\uFEFF?[^\n<]*name/i.test(x)?x:""}).catch(()=>"")};
+(async()=>{let t=await getCSV(SHEET_CSV+"&t="+Date.now(),8000);if(!t)t=await getCSV("picks.csv",8000);if(!t)return;E=loadSheet(t);render()})();
 let PERSON=null;
 function people(){return E.length?E:[{name:HOST,p:SN.p||{}}]}
 function personView(){
