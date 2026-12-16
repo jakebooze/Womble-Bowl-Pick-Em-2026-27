@@ -67,6 +67,7 @@ header p{margin:8px 0 0;color:#d6eadc;max-width:60ch}
     <button data-f="bracket" aria-pressed="false">Bracket</button>
     <button data-f="cfp" aria-pressed="false">Playoff</button>
     <button data-f="bowl" aria-pressed="false">Other bowls</button>
+    <button data-f="stand" aria-pressed="false">Standings</button>
   </div>
   <div class="acts">
     <span id="msg"></span>
@@ -119,11 +120,18 @@ main .wrap{padding-block:20px 40px}
 .bkhint{font-size:14px;color:var(--mute);margin:6px 0 0}
 .ownonly{display:none!important}body.edit .ownonly{display:revert!important}
 div.t{cursor:default}.t.tbd{color:var(--mute);font-style:italic;font-weight:500;border-style:dashed}
+.stand{width:100%;border-collapse:collapse;margin-top:14px;font-size:16px;background:var(--card);border-radius:12px;overflow:hidden}
+.stand th{text-align:left;font-size:13px;color:var(--mute);padding:10px 12px;border-bottom:2px solid var(--ink)}
+.stand td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+.stand td:first-child{font:700 22px "Barlow Condensed";width:3em}
+.stand summary{cursor:pointer;font-weight:600;min-height:28px}
+.pl{list-style:none;margin:8px 0 0;padding:0;font-size:14px;columns:2 220px}
+.pl li{break-inside:avoid;padding:2px 0}.pl .w{color:#1f9d55}.pl .l{color:#c0392b}.pl .u{color:var(--mute)}
 .note{font-size:13px;color:var(--mute);margin-top:30px;max-width:80ch}
 </style>
 <main><div class="wrap">
   <div id="list"></div>
-  <p class="note">Ohio State and Michigan declined bowl bids. Picks are view only. Final scores are updated by hand, so the latest game may take a little while to show.</p>
+  <p class="note">Ohio State and Michigan declined bowl bids. Picks are view only.</p>
 </div></main>
 
 <script type="application/json" id="snap">{"p":{"af":"Air Force","ala":"Oregon","armynavy":"Navy","az":"North Dakota State","bham":"South Carolina","boca":"UConn","cac":"UCF","celeb":"South Carolina State","cit":"Oklahoma","cot":"(3) Notre Dame","cure":"Georgia Southern","fcc":"North Texas","fen":"James Madison","fies":"(2) Utah","fr":"Louisiana Tech","frb":"New Mexico","gasp":"Alabama","gat":"Auburn","haw":"UNLV","hol":"Duke","ind":"Washington","lib":"LSU","lv":"Ole Miss","mayo":"North Carolina","mc":"Kentucky","mil":"Virginia Tech","myr":"Appalachian State","nc":"(1) Georgia","nm":"Wyoming","no":"Jacksonville State","pea":"(1) Georgia","pin":"Virginia","poin":"Oregon State","pop":"Clemson","pot":"Texas State","pr":"Miami (OH)","r1a":"(9) Indiana","r1b":"(6) Tennessee","r1c":"(5) Texas","r1d":"(7) Miami","rose":"(5) Texas","rq":"Nebraska","s1":"(1) Georgia","s2":"(3) Notre Dame","sj":"South Alabama","sun":"UCLA","tx":"Missouri","v68":"Marshall","vet":"Tulsa"},"r":{"armynavy":{"at":"2026-12-12T23:00:00Z","pts":{"Army":27,"Navy":24},"score":"Army 27, Navy 24","winner":"Army"},"celeb":{"at":"2026-12-12T20:00:00Z","pts":{"Prairie View A&M":51,"South Carolina State":34},"score":"Prairie View A&M 51, South Carolina State 34","winner":"Prairie View A&M"},"fcc":{"at":"2026-12-16T05:30:00Z","pts":{"Buffalo":35,"North Texas":44},"score":"North Texas 44, Buffalo 35","winner":"North Texas"},"vet":{"at":"2026-12-15T23:30:00Z","pts":{"Kennesaw State":23,"Tulsa":29},"score":"Tulsa 29, Kennesaw State 23","winner":"Tulsa"}}}</script>
@@ -183,8 +191,9 @@ const G=[
 const byId=Object.fromEntries(G.map(g=>[g.id,g]));
 const PV=id=>id.startsWith("r1")?2:["fies","cot","pea","rose"].includes(id)?3:(id==="s1"||id==="s2")?4:id==="nc"?5:1;
 const ptl=id=>`${PV(id)} pt${PV(id)>1?"s":""}`;
-const OWNER="u_spLs4NLVTj1HZi0cmADecQ";
 let SN={p:{},r:{}};try{SN=JSON.parse(document.getElementById("snap").textContent)}catch(e){}
+const HOST="Host";
+let E=Array.isArray(SN.e)?SN.e:[];
 let P={...SN.p},R={...SN.r},hist=[],filt="all",EDIT=false,PREF=null,wq=null;
 const save=()=>{};
 const touch=()=>push();
@@ -219,9 +228,21 @@ function bracket(){
   <div class="bk scroll">${COLS.map(([h,d,ids])=>`<div class="col"><h3>${h}<small>${d}</small></h3><div class="ms">${ids.map(box).join("")}</div></div>`).join("")}
   <div class="col"><h3>Champion<small>Your pick</small></h3><div class="ms"><div class="m champbox">${esc(P.nc||"?")}</div></div></div></div></section>`}
 const fmtShort=d=>new Date(d+"T12:00:00").toLocaleDateString("en-US",{month:"short",day:"numeric"});
+function scoreOf(p){let pt=0,w=0,l=0;for(const g of G){const r=R[g.id],x=p&&p[g.id];if(!r||!x)continue;if(x===r.winner){w++;pt+=PV(g.id)}else l++}return{pt,w,l}}
+function standings(){
+  const pos=G.reduce((a,g)=>a+(R[g.id]?PV(g.id):0),0);
+  const rows=[{name:HOST,p:P},...E.filter(e=>e&&e.p&&e.name)].map(e=>({...e,...scoreOf(e.p)})).sort((a,b)=>b.pt-a.pt||b.w-a.w||String(a.name).localeCompare(String(b.name)));
+  let rk=0,prev=null;
+  const tr=rows.map((e,i)=>{if(prev===null||e.pt!==prev){rk=i+1;prev=e.pt}
+    const li=G.map(g=>{const x=e.p[g.id];if(!x)return "";const r=R[g.id];const m=r?(x===r.winner?'<b class="w">✓</b>':'<b class="l">✗</b>'):'<b class="u">•</b>';return `<li>${m} ${esc(g.bowl)}: ${esc(x)}</li>`}).join("");
+    return `<tr><td>${rk}</td><td><details><summary>${esc(e.name)}</summary><ul class="pl">${li}</ul></details></td><td><b>${e.pt}/${pos}</b></td><td>${e.w}–${e.l}</td><td>${esc(e.p.nc||"–")}</td></tr>`}).join("");
+  return `<section class="day"><h2>Standings <small>${rows.length} ${rows.length>1?"entries":"entry"} · tap a name to see their picks</small></h2>
+  <div class="scroll"><table class="stand"><thead><tr><th>#</th><th>Name</th><th>Points</th><th>Record</th><th>Champion</th></tr></thead><tbody>${tr}</tbody></table></div>
+  ${E.length?"":`<p class="bkhint">No family entries yet. They show up here once they're added from the entry form.</p>`}</section>`}
 function render(){
   clean();
   if(filt==="bracket"){document.getElementById("list").innerHTML=bracket();stats();return}
+  if(filt==="stand"){document.getElementById("list").innerHTML=standings();stats();return}
   const show=G.filter(g=>filt==="all"||(filt==="cfp"&&g.k==="cfp")||(filt==="bowl"&&g.k!=="cfp")||(filt==="open"&&!P[g.id]));
   const days=[...new Set(show.map(g=>g.d))];
   document.getElementById("list").innerHTML=days.length?days.map(d=>{const gs=show.filter(g=>g.d===d);return `<section class="day"><h2>${dfmt(d)} <small>${gs.length} game${gs.length>1?"s":""}</small></h2><div class="grid">${gs.map(card).join("")}</div></section>`}).join(""):`<p class="day">Every game is picked.</p>`;
@@ -256,7 +277,6 @@ document.getElementById("copy").addEventListener("click",async()=>{
   const txt="2026-27 bowl picks\n"+G.map(g=>{const a=team(g,"a")||"TBD",b=team(g,"b")||"TBD";return `${g.bowl}: ${a} vs ${b} -> ${P[g.id]||"no pick"}`}).join("\n")+`\n\nNational champion: ${P.nc||"no pick"}`;
   try{await navigator.clipboard.writeText(txt);flash("Picks copied")}catch(e){flash("Copy was blocked by the browser")}});
 render();
-fetch("data.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(x=>{if(x&&x.p&&x.r){P={...x.p};R={...x.r};render()}}).catch(()=>{});
 let DL=true;
 const pdfBtn=document.getElementById("pdf");
 pdfBtn.hidden=false;
