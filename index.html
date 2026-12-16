@@ -265,7 +265,7 @@ function loadForm(rows,hdr){const ni=hdr.findIndex(h=>norm(h)==="name"),pi=hdr.f
   SKIP=[];const by=new Map();
   for(const r of rows.slice(1)){const name=(r[ni]||"").trim();if(!name)continue;const p={};
     for(const ln of String(r[pi]||"").split(/\n/)){const m=ln.trim().match(/^(\d+)\.\s*(.+):\s*(.+)$/);if(!m)continue;
-      const num=+m[1],lab=m[2],v=m[3];let gs=gamesFor(lab);const gn=G[num-1];
+      const num=+m[1],lab=m[2],v=m[3];if(/^(no pick|none|-+|–)$/i.test(v.trim()))continue;let gs=gamesFor(lab);const gn=G[num-1];
       if(gn&&norm(lab).startsWith(norm(gn.bowl)))gs=[gn,...gs.filter(g=>g!==gn)];
       if(!gs.length)gs=G.filter(g=>norm(lab).startsWith(norm(g.bowl)));
       let hit=null;for(const g of gs){if(p[g.id])continue;const t=matchTeam(g,v);if(t){hit=[g,t];break}}
@@ -277,7 +277,7 @@ function loadSheet(text){const rows=parseCSV(text).filter(r=>r.some(c=>c.trim())
   if(rows[0].some(h=>norm(h)==="picks")&&rows[0].some(h=>norm(h)==="name"))return loadForm(rows,rows[0]);
   const hdr=rows[0],cols=hdr.map((h,i)=>i?gamesFor(h):[]);SKIP=[];const out=[];
   for(const r of rows.slice(1)){const name=(r[0]||"").trim();if(!name)continue;const p={};
-    r.forEach((v,i)=>{if(!i||!String(v).trim())return;const gs=cols[i];let hit=null;
+    r.forEach((v,i)=>{if(!i||!String(v).trim()||/^(no pick|none|-+|–)$/i.test(String(v).trim()))return;const gs=cols[i];let hit=null;
       for(const g of gs){if(p[g.id])continue;const t=matchTeam(g,v);if(t){hit=[g,t];break}}
       if(hit)p[hit[0].id]=hit[1];else SKIP.push(`${name}: "${hdr[i]}" = "${v}"`)});
     out.push({name,p})}
