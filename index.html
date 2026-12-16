@@ -313,7 +313,7 @@ function personView(){
   <section class="day"><h2>All picks <small>${G.filter(g=>e.p[g.id]).length} of ${G.length} games</small></h2><div class="pks">${rows}</div></section></div>`}
 // Google Form prefill link: make a prefilled link with any text in Name and Picks and paste it here.
 // The first entry.* field is Name, the second is Picks.
-const FORM_PREFILL="";
+const FORM_PREFILL="https://docs.google.com/forms/d/e/1FAIpQLSdM1n2A8qGIfmb9921aDlVIQrYegMOQ3DctINxldIIoNyW6WA/viewform?usp=pp_url&entry.848597517=Test1&entry.586004583=Test2";
 function formUrl(name,picks){if(!FORM_PREFILL)return null;try{const u=new URL(FORM_PREFILL);const ks=[...u.searchParams.keys()].filter(k=>/^entry\.\d+$/.test(k));if(ks.length<2)return null;
   u.searchParams.set(ks[0],name);u.searchParams.set(ks[1],picks);u.searchParams.set("usp","pp_url");return u.toString()}catch(e){return null}}
 const formLabel=g=>g.id.startsWith("r1")?`CFP First Round: ${String(g.a).replace(/\(\d+\)\s*/,"")} vs ${String(g.b).replace(/\(\d+\)\s*/,"")}`:g.id==="s1"?"CFP Semifinal (Peach/Rose winners)":g.id==="s2"?"CFP Semifinal (Fiesta/Cotton winners)":g.bowl;
