@@ -55,20 +55,6 @@ header p{margin:8px 0 0;color:#d6eadc;max-width:60ch}
 #msg{font-size:14px;color:var(--mute)}
 @media(max-width:900px){.tools{position:static}}
 </style>
-<div class="tools"><div class="wrap">
-  <div class="seg" role="group" aria-label="Show">
-    <button data-f="stand" aria-pressed="true">Leaderboard</button>
-    <button data-f="all" aria-pressed="false">All games</button>
-    <button data-f="bracket" aria-pressed="false">Bracket</button>
-    <button data-f="cfp" aria-pressed="false">Playoff</button>
-    <button data-f="bowl" aria-pressed="false">Other bowls</button>
-  </div>
-  <div class="acts">
-    <span id="msg"></span>
-    <button class="act hot" id="pdf" hidden>Download PDF</button>
-    <button class="act" id="copy">Copy my picks</button>
-  </div>
-</div></div>
 
 <style>
 main .wrap{padding-block:20px 40px}
@@ -333,11 +319,11 @@ function stats(){if(!document.getElementById("pts"))return;
   save();
 }
 const snap=()=>{hist.push(JSON.stringify(P));if(hist.length>50)hist.shift()};
-const flash=t=>{const m=document.getElementById("msg");m.textContent=t;clearTimeout(flash.t);flash.t=setTimeout(()=>m.textContent="",2500)};
+const flash=t=>{const m=document.getElementById("msg");if(!m)return;m.textContent=t;clearTimeout(flash.t);flash.t=setTimeout(()=>m.textContent="",2500)};
 document.getElementById("list").addEventListener("click",e=>{const b=e.target.closest("button[data-g]");if(!b)return;snap();const id=b.dataset.g,n=b.dataset.n;if(P[id]===n)delete P[id];else P[id]=n;touch();render()});
 const setF=f=>{filt=f;document.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.f===f))};
 document.querySelectorAll(".seg button").forEach(b=>b.addEventListener("click",()=>{setF(b.dataset.f);try{history.replaceState(null,"",b.dataset.f==="bracket"?"#bracket":location.pathname)}catch(e){}render()}));
-function route(){const h=location.hash;if(h.startsWith("#player/")){PERSON=decodeURIComponent(h.slice(8));filt="person";document.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.f==="stand"))}else setF(h==="#bracket"?"bracket":"stand")}
+function route(){const h=location.hash;if(h.startsWith("#player/")){PERSON=decodeURIComponent(h.slice(8));filt="person";document.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.f==="stand"))}else setF("stand")}
 route();
 addEventListener("hashchange",()=>{route();render();scrollTo(0,0)});
 document.getElementById("favs")?.addEventListener("click",()=>{snap();let c=0;for(const g of G)if(g.fav&&!P[g.id]&&!R[g.id]){P[g.id]=g.fav;c++}
@@ -345,37 +331,7 @@ document.getElementById("favs")?.addEventListener("click",()=>{snap();let c=0;fo
   touch();render();flash(c?`Filled ${c} games with favorites or higher seeds`:"Nothing left to fill")});
 document.getElementById("undo")?.addEventListener("click",()=>{if(!hist.length)return;P=JSON.parse(hist.pop());touch();render()});
 document.getElementById("reset")?.addEventListener("click",function(){if(this.dataset.c){snap();for(const k in P)if(!R[k])delete P[k];touch();delete this.dataset.c;this.textContent="Clear all";render();flash("Cleared. Undo restores them.")}else{this.dataset.c=1;this.textContent="Tap again to clear";setTimeout(()=>{delete this.dataset.c;this.textContent="Clear all"},3000)}});
-document.getElementById("copy").addEventListener("click",async()=>{
-  const txt="2026-27 bowl picks\n"+G.map(g=>{const a=team(g,"a")||"TBD",b=team(g,"b")||"TBD";return `${g.bowl}: ${a} vs ${b} -> ${P[g.id]||"no pick"}`}).join("\n")+`\n\nNational champion: ${P.nc||"no pick"}`;
-  try{await navigator.clipboard.writeText(txt);flash("Picks copied")}catch(e){flash("Copy was blocked by the browser")}});
 render();
-let DL=true;
-const pdfBtn=document.getElementById("pdf");
-pdfBtn.hidden=false;
-let jsp=null;
-const loadPdf=()=>jsp||(jsp=new Promise((res,rej)=>{const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js";s.onload=()=>res(window.jspdf.jsPDF);s.onerror=()=>{jsp=null;rej()};document.head.appendChild(s)}));
-const strip=s=>String(s).replace(/[‘’]/g,"'").replace(/[^\x20-\x7E]/g,"");
-pdfBtn.addEventListener("click",async()=>{
-  if(!DL)return;
-  pdfBtn.disabled=true;flash("Building PDF...");
-  let doc;
-  try{const J=await loadPdf();doc=new J({unit:"pt",format:"letter"})}catch(e){pdfBtn.disabled=false;flash("Couldn't load the PDF tool");return}
-  const L=40,W=612-80,c1=L,c2=L+170,c3=L+390,rowH=22;
-  let y=56;
-  const head=()=>{doc.setFont("helvetica","bold");doc.setFontSize(10);doc.setTextColor(90);doc.text("MATCHUP",c1,y);doc.text("TEAMS",c2,y);doc.text("WINNER",c3,y);doc.setDrawColor(17);doc.setLineWidth(1.2);doc.line(L,y+6,L+W,y+6);y+=22};
-  doc.setFont("helvetica","bold");doc.setFontSize(20);doc.setTextColor(17);doc.text("2026-27 Bowl Picks",L,y);y+=16;
-  doc.setFont("helvetica","normal");doc.setFontSize(11);doc.setTextColor(90);doc.text(`National champion: ${strip(P.nc||"no pick")}`,L,y);y+=26;
-  head();
-  for(const g of G){
-    if(y>752){doc.addPage();y=56;head()}
-    const a=strip(team(g,"a")||"TBD"),b=strip(team(g,"b")||"TBD"),w=strip(P[g.id]||"-");
-    doc.setFontSize(10);doc.setTextColor(17);
-    doc.setFont("helvetica","bold");doc.text(doc.splitTextToSize(strip(g.bowl),160)[0],c1,y);
-    doc.setFont("helvetica","normal");doc.text(doc.splitTextToSize(`${a} vs. ${b}`,212)[0],c2,y);
-    doc.setFont("helvetica","bold");doc.setTextColor(P[g.id]?13:150,P[g.id]?90:150,P[g.id]?52:150);doc.text(doc.splitTextToSize(w,140)[0],c3,y);
-    doc.setDrawColor(220);doc.setLineWidth(.5);doc.line(L,y+8,L+W,y+8);y+=rowH}
-  try{doc.save("bowl-picks-2026-27.pdf");flash("PDF saved")}catch(e){flash("Download didn't go through")}
-  pdfBtn.disabled=false});
 }
 </script>
 </body>
