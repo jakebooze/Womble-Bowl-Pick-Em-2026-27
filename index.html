@@ -93,7 +93,7 @@ main .wrap{padding-block:20px 40px}
 .col h3{font-size:20px;display:grid}.col h3 small{font:500 13px Barlow;color:var(--mute)}
 .ms{flex:1;display:flex;flex-direction:column;justify-content:space-around;gap:14px}
 .m{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--turf);border-radius:10px;padding:8px;display:grid;gap:6px}
-.mh{font-size:13px;font-weight:600;color:var(--mute)}
+.mh{font-size:13px;font-weight:600;color:var(--mute)}.mh .mk{display:block;font-weight:500}
 .m .t{min-height:44px;font-size:15px;padding:6px 10px}
 .mr{font-size:13px;font-weight:600}
 .champbox{border-left-color:var(--acc);font:700 26px "Barlow Condensed";text-align:center;padding:22px 8px}
@@ -170,7 +170,7 @@ const G=[
 {id:"bham",d:"2026-12-29",bowl:"Birmingham Bowl",t:"2 p.m. ET",tv:"ESPN",loc:"Birmingham, Ala.",a:"East Carolina",b:"South Carolina",fav:"South Carolina",sp:12.5,tot:45.5,hit:"even",oo:"South Carolina edge Dylan Stewart, a projected top-10 pick, opted out; QB LaNorris Sellers' plans are unsettled. East Carolina fired its OC and lost its DC to Georgia Tech."},
 {id:"pop",d:"2026-12-29",bowl:"Pop-Tarts Bowl",t:"5:30 p.m. ET",tv:"ESPN",loc:"Orlando, Fla.",a:"Oklahoma State",b:"Clemson",fav:"Clemson",sp:2.5,tot:50.5,hit:"Clemson",oo:"Clemson is thin at QB: Tait Reynolds is injured and Christopher Vizzina entered the portal. Oklahoma State lost its OC to Arizona State."},
 {id:"ala",d:"2026-12-29",bowl:"Alamo Bowl",t:"9 p.m. ET",tv:"ESPN",loc:"Alamodome, San Antonio",a:"Houston",b:"Oregon",fav:"Oregon",sp:4,tot:55.5,hit:"even",oo:"Both starting QBs are hurt: Oregon's Dante Moore and Houston's Conner Weigman. Oregon also fired its OC; Houston's OC left for Florida State."},
-{id:"fies",d:"2026-12-30",bowl:"Fiesta Bowl",tag:"CFP quarterfinal",k:"cfp",t:"7:30 p.m. ET",tv:"TNT/truTV/HBO Max",loc:"Glendale, Ariz.",a:"(2) Utah",b:{w:"r1d"},hit:"even",oo:"Unbeaten Utah reports no opt-outs, injuries or staff changes."},
+{id:"fies",d:"2026-12-30",bowl:"Fiesta Bowl",tag:"CFP quarterfinal",k:"cfp",t:"7:30 p.m. ET",tv:"TNT/truTV/HBO Max",loc:"State Farm Stadium, Glendale, Ariz.",a:"(2) Utah",b:{w:"r1d"},hit:"even",oo:"Unbeaten Utah reports no opt-outs, injuries or staff changes."},
 {id:"gat",d:"2026-12-30",bowl:"Gator Bowl",t:"11:30 a.m. ET",tv:"ESPN",loc:"Jacksonville, Fla.",a:"Louisville",b:"Auburn",fav:"Auburn",sp:1.5,tot:55.5,hit:"Louisville",oo:"Louisville: QB Lincoln Kienholz injured, edge Clev Lubin and WR Tre Richardson opted out for the draft, two more sitting to rest, four in the portal. Auburn lost four to the portal, including QB Locklan Hewlett."},
 {id:"mc",d:"2026-12-30",bowl:"Music City Bowl",t:"3 p.m. ET",tv:"ESPN",loc:"Nashville",a:"Penn State",b:"Kentucky",fav:"Kentucky",sp:3.5,tot:46.5,hit:"Penn State",oo:"Penn State TE Andrew Rappleyea and CB Audavion Collins opted out for the draft, plus several injuries. Kentucky is missing a tackle and two RBs."},
 {id:"rq",d:"2026-12-31",bowl:"ReliaQuest Bowl",t:"Noon ET",tv:"ESPN",loc:"Tampa, Fla.",a:"Nebraska",b:"Florida",fav:"Florida",sp:2.5,tot:47.5,hit:"Florida",oo:"Florida has eight players in the portal and several injuries. Nebraska fired OC Dana Holgorsen."},
@@ -179,13 +179,13 @@ const G=[
 {id:"tx",d:"2026-12-31",bowl:"Texas Bowl",t:"7:30 p.m. ET",tv:"ESPN",loc:"NRG Stadium, Houston",a:"Baylor",b:"Missouri",fav:"Missouri",sp:7.5,tot:47.5,hit:"Baylor",oo:"Baylor fired HC Dave Aranda, its OC left and QB DJ Lagway is in the portal. Missouri QB Austin Simmons opted out for the draft."},
 {id:"cot",d:"2027-01-01",bowl:"Cotton Bowl",tag:"CFP quarterfinal",k:"cfp",t:"Noon ET",tv:"TNT/truTV/HBO Max",loc:"AT&T Stadium, Arlington, Texas",a:"(3) Notre Dame",b:{w:"r1b"},hit:"even",oo:"No opt-outs. Notre Dame is managing six injuries, including WR Jaden Greathouse."},
 {id:"pea",d:"2027-01-01",bowl:"Peach Bowl",tag:"CFP quarterfinal",k:"cfp",t:"4 p.m. ET",tv:"ABC/ESPN",loc:"Mercedes-Benz Stadium, Atlanta",a:"(1) Georgia",b:{w:"r1a"},hit:"even",oo:"No opt-outs. Georgia lists five injuries, including RB Nate Frazier."},
-{id:"rose",d:"2027-01-01",bowl:"Rose Bowl",tag:"CFP quarterfinal",k:"cfp",t:"8 p.m. ET",tv:"ABC/ESPN",loc:"Pasadena, Calif.",a:"(4) Wake Forest",b:{w:"r1c"},hit:"(4) Wake Forest",oo:"Wake Forest HC Jake Dickert has been hired by Michigan, and the Deacons list seven injuries."},
+{id:"rose",d:"2027-01-01",bowl:"Rose Bowl",tag:"CFP quarterfinal",k:"cfp",t:"8 p.m. ET",tv:"ABC/ESPN",loc:"Rose Bowl Stadium, Pasadena, Calif.",a:"(4) Wake Forest",b:{w:"r1c"},hit:"(4) Wake Forest",oo:"Wake Forest HC Jake Dickert has been hired by Michigan, and the Deacons list seven injuries."},
 {id:"cit",d:"2027-01-02",bowl:"Citrus Bowl",t:"Noon ET",tv:"ABC",loc:"Orlando, Fla.",a:"Wisconsin",b:"Oklahoma",fav:"Oklahoma",sp:6.5,tot:37.5,hit:"Oklahoma",oo:"Oklahoma fired its OC and lost four to the portal, including QB Jett Niu. Wisconsin has three injuries."},
 {id:"fr",d:"2027-01-02",bowl:"First Responder Bowl",t:"3:30 p.m. ET",tv:"ABC",loc:"Dallas",a:"Memphis",b:"Louisiana Tech",fav:"Louisiana Tech",sp:2.5,tot:58.5,hit:"even",oo:"Memphis QB Marcus Stokes is in the portal and its DC was fired. Louisiana Tech HC Sonny Cumbie left for New Mexico and TE Eli Finley opted out."},
 {id:"az",d:"2027-01-02",bowl:"Arizona Bowl",t:"4:30 p.m. ET",tv:"The CW",loc:"Tucson, Ariz.",a:"Ohio",b:"North Dakota State",fav:"North Dakota State",sp:9.5,tot:44.5,hit:"Ohio",oo:"Ohio QB Nick Poulos is injured. FCS power North Dakota State is missing an RB and a safety."},
 {id:"lib",d:"2027-01-02",bowl:"Liberty Bowl",t:"7:30 p.m. ET",tv:"ABC",loc:"Memphis",a:"Iowa State",b:"LSU",fav:"LSU",sp:6.5,tot:52.5,hit:"LSU",oo:"LSU LB Whit Weeks and TE Trey'Dez Green opted out for the draft, and its special teams coach was fired. Iowa State lost a lineman to the portal."},
-{id:"s1",d:"2027-01-14",bowl:"CFP Semifinal",tag:"Semifinal",k:"cfp",t:"7:30 p.m. ET (Jan. 14) or Jan. 15",tv:"TNT or ABC/ESPN",loc:"Orange Bowl, Miami Gardens, or Sugar Bowl, New Orleans",a:{w:"pea"},b:{w:"rose"},oo:"Peach winner vs. Rose winner. The CFP assigns this game to the Orange or Sugar Bowl."},
-{id:"s2",d:"2027-01-14",bowl:"CFP Semifinal",tag:"Semifinal",k:"cfp",t:"7:30 p.m. ET (Jan. 14) or Jan. 15",tv:"TNT or ABC/ESPN",loc:"Orange Bowl, Miami Gardens, or Sugar Bowl, New Orleans",a:{w:"fies"},b:{w:"cot"},oo:"Fiesta winner vs. Cotton winner. The CFP assigns this game to the Orange or Sugar Bowl."},
+{id:"s1",d:"2027-01-14",bowl:"CFP Semifinal",tag:"Orange Bowl",k:"cfp",t:"7:30 p.m. ET",tv:"TNT/truTV",loc:"Hard Rock Stadium, Miami Gardens, Fla.",a:{w:"pea"},b:{w:"rose"},oo:"Peach winner vs. Rose winner at the Orange Bowl."},
+{id:"s2",d:"2027-01-15",bowl:"CFP Semifinal",tag:"Sugar Bowl",k:"cfp",t:"7:30 p.m. ET",tv:"ABC/ESPN",loc:"Caesars Superdome, New Orleans",a:{w:"fies"},b:{w:"cot"},oo:"Fiesta winner vs. Cotton winner at the Sugar Bowl."},
 {id:"nc",d:"2027-01-25",bowl:"National Championship",tag:"Title game",k:"cfp",t:"7:30 p.m. ET",tv:"ABC/ESPN",loc:"Allegiant Stadium, Las Vegas",a:{w:"s1"},b:{w:"s2"}}
 ];
 const byId=Object.fromEntries(G.map(g=>[g.id,g]));
@@ -220,13 +220,18 @@ function card(g){
   <div class="meta"><b>${ptl(g.id)}</b> · ${esc(g.t)} · ${esc(g.tv)}<br>${esc(g.loc)}</div>
   <div class="teams">${btn(g,"a")}${btn(g,"b")}</div>${resLine(g)}
 </article>`}
-const COLS=[["First round","Dec. 18–19 · 2 pts each",["r1a","r1c","r1d","r1b"]],["Quarterfinals","Dec. 30–Jan. 1 · 3 pts each",["pea","rose","fies","cot"]],["Semifinals","Jan. 14–15 · 4 pts each",["s1","s2"]],["Championship","Jan. 25, Las Vegas · 5 pts",["nc"]]];
+const COLS=[["First round","Dec. 18–19 · 2 pts each",["r1a","r1c","r1d","r1b"]],["Quarterfinals","Dec. 30–Jan. 1 · 3 pts each",["pea","rose","fies","cot"]],["Semifinals","Jan. 14–15 · 4 pts each",["s1","s2"]],["Championship","Jan. 25 · 5 pts",["nc"]]];
 function bracket(title="Playoff bracket",sub="Tap a team to send it to the next round",who="Your pick"){
-  const box=id=>{const g=byId[id],h=id.startsWith("r1")?"At "+g.loc.split(",").slice(-2).join(",").trim():id.startsWith("s")?"Semifinal · Orange or Sugar":g.bowl;
-    return `<div class="m"><div class="mh">${esc(h)} · ${esc(fmtShort(g.d))}</div>${btn(g,"a")}${btn(g,"b")}${R[id]?`<div class="mr">Final: ${esc(R[id].score||R[id].winner)}</div>`:""}</div>`};
+  const box=id=>{const g=byId[id],h=id.startsWith("r1")?"First round":id.startsWith("s")?g.tag+" · Semifinal":id==="nc"?"National Championship":g.bowl;
+    return `<div class="m"><div class="mh">${esc(h)}<span class="mk">${esc(kickStr(g))}</span><span class="mk">${esc(g.loc)}</span></div>${btn(g,"a")}${btn(g,"b")}${R[id]?`<div class="mr">Final: ${esc(R[id].score||R[id].winner)}</div>`:""}</div>`};
   return `<section class="day"><h2>${esc(title)} <small>${esc(sub)}</small></h2><p class="bkhint">Seeds 1–4 have byes and start in the quarterfinals. On a phone, scroll sideways.</p>
   <div class="bk scroll">${COLS.map(([h,d,ids])=>`<div class="col"><h3>${h}<small>${d}</small></h3><div class="ms">${ids.map(box).join("")}</div></div>`).join("")}
   <div class="col"><h3>Champion<small>${esc(who)}</small></h3><div class="ms"><div class="m champbox ${R.nc&&P.nc?(R.nc.winner===P.nc?"ok":"bad"):""}">${esc(P.nc||"?")}</div></div></div></div></section>`}
+function kick(g){const m=String(g.t).match(/^(noon|(\d{1,2})(?::(\d{2}))?\s*([ap])\.?m\.?)\s*ET/i);if(!m)return null;
+  let h=m[1].toLowerCase()==="noon"?12:+m[2]%12+(m[4].toLowerCase()==="p"?12:0),mi=m[3]?+m[3]:0;
+  const [y,mo,da]=g.d.split("-").map(Number);return new Date(Date.UTC(y,mo-1,da,h+5,mi))}
+const kickStr=g=>{const k=kick(g);if(!k)return fmtShort(g.d);return k.toLocaleString(undefined,{weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit",timeZoneName:"short"})};
+const stadium=g=>g.loc.split(",")[0];
 const fmtShort=d=>new Date(d+"T12:00:00").toLocaleDateString("en-US",{month:"short",day:"numeric"});
 function scoreOf(p){let pt=0,w=0,l=0;for(const g of G){const r=R[g.id],x=p&&p[g.id];if(!r||!x)continue;if(x===r.winner){w++;pt+=PV(g.id)}else l++}return{pt,w,l}}
 function standings(){
@@ -288,7 +293,7 @@ function personView(){
   const rows=G.map(g=>{const saved=P;P=e.p;const a=team(g,"a")||"TBD",b=team(g,"b")||"TBD";P=saved;
     const x=e.p[g.id],r=R[g.id],cls=x&&r?(x===r.winner?"w":"l"):"";
     const st=!x?"No pick":r?(x===r.winner?`✓ +${PV(g.id)}`:"✗ 0"):`${ptl(g.id)}`;
-    return `<div class="pk ${cls}"><div class="gn">${esc(g.bowl)}<small>${esc(fmtShort(g.d))}</small></div><div class="mu">${esc(a)} vs. ${esc(b)}${r?`<br>Final: ${esc(r.score||r.winner)}`:""}</div><div class="pc">${esc(x||"–")}</div><div class="st">${esc(st)}</div></div>`}).join("");
+    return `<div class="pk ${cls}"><div class="gn">${esc(g.k==="cfp"&&g.tag&&g.bowl==="CFP Semifinal"?g.tag+" (Semifinal)":g.bowl)}<small>${esc(g.k==="cfp"?kickStr(g)+" · "+stadium(g):fmtShort(g.d))}</small></div><div class="mu">${esc(a)} vs. ${esc(b)}${r?`<br>Final: ${esc(r.score||r.winner)}`:""}</div><div class="pc">${esc(x||"–")}</div><div class="st">${esc(st)}</div></div>`}).join("");
   const saved=P;P=e.p;const bk=bracket(`${e.name}'s bracket`,"Their playoff picks, round by round",`${e.name}'s pick`);P=saved;
   return `<div class="pv"><section class="day"><a class="back" href="#">← Leaderboard</a><h2>${esc(e.name)} <small>Rank ${rank} of ${all.length}</small></h2>
   <div class="psum"><div><b>${sc.pt}<small class="meta"> / ${pos}</small></b>Points</div><div><b>${sc.w+sc.l?Math.round(sc.w/(sc.w+sc.l)*100)+"%":"–"}</b>Win rate</div><div><b>${sc.w}–${sc.l}</b>Record</div><div><b>${esc(e.p.nc||"–")}</b>Champion pick</div></div>
