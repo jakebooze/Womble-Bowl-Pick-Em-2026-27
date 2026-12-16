@@ -23,7 +23,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 
 <style>
 header{background:#0b1f3a;color:#fff;background-image:repeating-linear-gradient(90deg,transparent 0 9.5%,rgba(255,255,255,.07) 9.5% 10%)}
-header .wrap{padding-block:28px 22px;display:grid;gap:18px;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);align-items:end}
+header .wrap{padding-block:28px 22px}
 header h1{font-size:clamp(36px,6vw,56px);color:#e8b923}
 header p{margin:8px 0 0;color:#d6eadc;max-width:60ch}
 .score{background:#061429;border-radius:14px;padding:16px 18px;display:grid;gap:10px}
@@ -41,12 +41,6 @@ header p{margin:8px 0 0;color:#d6eadc;max-width:60ch}
 <header><div class="wrap">
   <div>
     <h1>Womble Family Bowl Pick'Em</h1>
-  </div>
-  <div class="score" aria-live="polite">
-    <div class="rec"><div><span>Points Earned</span><b id="pts">0/0</b></div><div><span>Record</span><b id="rec">0–0</b></div><div><span>Win rate</span><b id="pct">–</b></div></div>
-    <div><b id="cnt" class="sm">0</b> <span>of <span id="tot">49</span> picked</span></div>
-    <div class="bar"><i id="prog"></i></div>
-    <div class="champ">Your national champion: <strong id="champ">not picked yet</strong></div>
   </div>
 </div></header>
 
@@ -129,6 +123,24 @@ div.t{cursor:default}.t.tbd{color:var(--mute);font-style:italic;font-weight:500;
 .stand summary{cursor:pointer;font-weight:600;min-height:28px}
 .pl{list-style:none;margin:8px 0 0;padding:0;font-size:14px;columns:2 220px}
 .pl li{break-inside:avoid;padding:2px 0}.pl .w{color:#1f9d55}.pl .l{color:#c0392b}.pl .u{color:var(--mute)}
+.pn{font:600 18px Barlow;color:var(--ink);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px;display:inline-block;min-height:28px}
+.pn:hover{text-decoration-color:var(--acc)}
+.back{display:inline-flex;align-items:center;min-height:44px;font-weight:600;color:var(--ink)}
+.psum{display:flex;flex-wrap:wrap;gap:8px 28px;margin-top:12px;font-size:15px;color:var(--mute)}
+.psum b{display:block;font:700 30px "Barlow Condensed";color:var(--ink);line-height:1}
+.pks{display:grid;gap:6px;margin-top:14px}
+.pk{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.5fr) minmax(0,1.2fr) 5.5em;gap:2px 14px;align-items:center;padding:10px 14px;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--line);border-radius:8px;font-size:15px}
+.pk .gn{font-weight:600}.pk .gn small,.pk .mu{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.pk .pc{font-weight:700}.pk .st{text-align:right;font-weight:700;font-size:14px;color:var(--mute)}
+.pk.w{border-left-color:#1f9d55;background:light-dark(#e8f6ed,#12301f)}.pk.w .pc,.pk.w .st{color:light-dark(#157a40,#5fd896)}
+.pk.l{border-left-color:#c0392b;background:light-dark(#fbeceb,#3a1816)}.pk.l .pc,.pk.l .st{color:light-dark(#b03024,#ff8f80)}.pk.l .pc{text-decoration:line-through}
+@media(max-width:640px){.pk{grid-template-columns:minmax(0,1fr) auto}.pk .mu{grid-column:1/-1}}
+.pv .t[aria-pressed=true]:not(.ok):not(.bad){background:transparent;color:var(--ink);border:2px solid var(--ink)}
+.pv .t[aria-pressed=true]:not(.ok):not(.bad)::after{content:"Pick";font-size:13px}
+.pv .t.real:not(.ok):not(.bad){border-color:var(--line);border-style:dashed;color:var(--mute)}
+.champbox.ok{border-left-color:#1f9d55;color:#1f9d55}.champbox.bad{border-left-color:#c0392b;color:#c0392b;text-decoration:line-through}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mute);margin-top:6px}.key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
 .note{font-size:13px;color:var(--mute);margin-top:30px;max-width:80ch}
 </style>
 <main><div class="wrap">
@@ -223,12 +235,12 @@ function card(g){
   <div class="teams">${btn(g,"a")}${btn(g,"b")}</div>${resLine(g)}
 </article>`}
 const COLS=[["First round","Dec. 18–19 · 2 pts each",["r1a","r1c","r1d","r1b"]],["Quarterfinals","Dec. 30–Jan. 1 · 3 pts each",["pea","rose","fies","cot"]],["Semifinals","Jan. 14–15 · 4 pts each",["s1","s2"]],["Championship","Jan. 25, Las Vegas · 5 pts",["nc"]]];
-function bracket(){
+function bracket(title="Playoff bracket",sub="Tap a team to send it to the next round",who="Your pick"){
   const box=id=>{const g=byId[id],h=id.startsWith("r1")?"At "+g.loc.split(",").slice(-2).join(",").trim():id.startsWith("s")?"Semifinal · Orange or Sugar":g.bowl;
     return `<div class="m"><div class="mh">${esc(h)} · ${esc(fmtShort(g.d))}</div>${btn(g,"a")}${btn(g,"b")}${R[id]?`<div class="mr">Final: ${esc(R[id].score||R[id].winner)}</div>`:""}</div>`};
-  return `<section class="day"><h2>Playoff bracket <small>Tap a team to send it to the next round</small></h2><p class="bkhint">Seeds 1–4 have byes and start in the quarterfinals. On a phone, scroll sideways.</p>
+  return `<section class="day"><h2>${esc(title)} <small>${esc(sub)}</small></h2><p class="bkhint">Seeds 1–4 have byes and start in the quarterfinals. On a phone, scroll sideways.</p>
   <div class="bk scroll">${COLS.map(([h,d,ids])=>`<div class="col"><h3>${h}<small>${d}</small></h3><div class="ms">${ids.map(box).join("")}</div></div>`).join("")}
-  <div class="col"><h3>Champion<small>Your pick</small></h3><div class="ms"><div class="m champbox">${esc(P.nc||"?")}</div></div></div></div></section>`}
+  <div class="col"><h3>Champion<small>${esc(who)}</small></h3><div class="ms"><div class="m champbox ${R.nc&&P.nc?(R.nc.winner===P.nc?"ok":"bad"):""}">${esc(P.nc||"?")}</div></div></div></div></section>`}
 const fmtShort=d=>new Date(d+"T12:00:00").toLocaleDateString("en-US",{month:"short",day:"numeric"});
 function scoreOf(p){let pt=0,w=0,l=0;for(const g of G){const r=R[g.id],x=p&&p[g.id];if(!r||!x)continue;if(x===r.winner){w++;pt+=PV(g.id)}else l++}return{pt,w,l}}
 function standings(){
@@ -238,8 +250,8 @@ function standings(){
   let rk=0,prev=null;
   const tr=rows.map((e,i)=>{const key=e.pt+"|"+e.wr;if(key!==prev){rk=i+1;prev=key}
     const li=G.map(g=>{const x=e.p[g.id];if(!x)return "";const r=R[g.id];const m=r?(x===r.winner?'<b class="w">✓</b>':'<b class="l">✗</b>'):'<b class="u">•</b>';return `<li>${m} ${esc(g.bowl)}: ${esc(x)}</li>`}).join("");
-    return `<tr class="${rk===1&&e.w+e.l?"lead":""}"><td>${rk}</td><td><details><summary>${esc(e.name)}</summary><ul class="pl">${li}</ul></details></td><td class="num">${e.wr<0?"–":Math.round(e.wr*100)+"%"}<br><small class="meta">${e.w}–${e.l}</small></td><td class="num">${e.pt}<small class="meta"> / ${pos}</small></td></tr>`}).join("");
-  return `<section class="day"><h2>Leaderboard <small>${rows.length} ${rows.length>1?"players":"player"} · tap a name to see their picks</small></h2>
+    return `<tr class="${rk===1&&e.w+e.l?"lead":""}"><td>${rk}</td><td><a class="pn" href="#player/${encodeURIComponent(e.name)}">${esc(e.name)}</a></td><td class="num">${e.wr<0?"–":Math.round(e.wr*100)+"%"}<br><small class="meta">${e.w}–${e.l}</small></td><td class="num">${e.pt}<small class="meta"> / ${pos}</small></td></tr>`}).join("");
+  return `<section class="day"><h2>Leaderboard <small>${rows.length} ${rows.length>1?"players":"player"} · tap a name to see their picks and bracket</small></h2>
   <div class="scroll"><table class="stand"><thead><tr><th>#</th><th>Name</th><th class="num">Win rate</th><th class="num">Points</th></tr></thead><tbody>${tr}</tbody></table></div>
   <p class="bkhint">Points per correct pick: bowl games 1 · CFP first round 2 · quarterfinals 3 · semifinals 4 · national championship 5.${SKIP.length?` ${SKIP.length} pick${SKIP.length>1?"s in the sheet didn't match a game or team and weren't":" in the sheet didn't match a game or team and wasn't"} counted.`:""}</p></section>`}
 // ---- Picks sheet (picks.csv): one row per person, first column = name, other columns = games ----
@@ -280,15 +292,33 @@ function loadSheet(text){const rows=parseCSV(text).filter(r=>r.some(c=>c.trim())
     out.push({name,p})}
   if(SKIP.length)console.warn("Picks not counted:\n"+SKIP.join("\n"));return out}
 fetch("picks.csv",{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{if(!t)return;E=loadSheet(t);render()}).catch(()=>{});
+let PERSON=null;
+function people(){return E.length?E:[{name:HOST,p:P}]}
+function personView(){
+  const e=people().find(x=>x.name===PERSON);
+  if(!e)return `<section class="day"><a class="back" href="#">← Leaderboard</a><p class="bkhint">${E.length?"No one by that name is on the leaderboard.":"Loading picks…"}</p></section>`;
+  const sc=scoreOf(e.p),pos=G.reduce((a,g)=>a+(R[g.id]?PV(g.id):0),0);
+  const all=people().map(x=>scoreOf(x.p).pt).sort((a,b)=>b-a),rank=all.indexOf(sc.pt)+1;
+  const rows=G.map(g=>{const saved=P;P=e.p;const a=team(g,"a")||"TBD",b=team(g,"b")||"TBD";P=saved;
+    const x=e.p[g.id],r=R[g.id],cls=x&&r?(x===r.winner?"w":"l"):"";
+    const st=!x?"No pick":r?(x===r.winner?`✓ +${PV(g.id)}`:"✗ 0"):`${ptl(g.id)}`;
+    return `<div class="pk ${cls}"><div class="gn">${esc(g.bowl)}<small>${esc(fmtShort(g.d))}</small></div><div class="mu">${esc(a)} vs. ${esc(b)}${r?`<br>Final: ${esc(r.score||r.winner)}`:""}</div><div class="pc">${esc(x||"–")}</div><div class="st">${esc(st)}</div></div>`}).join("");
+  const saved=P;P=e.p;const bk=bracket(`${e.name}'s bracket`,"Their playoff picks, round by round",`${e.name}'s pick`);P=saved;
+  return `<div class="pv"><section class="day"><a class="back" href="#">← Leaderboard</a><h2>${esc(e.name)} <small>Rank ${rank} of ${all.length}</small></h2>
+  <div class="psum"><div><b>${sc.pt}<small class="meta"> / ${pos}</small></b>Points</div><div><b>${sc.w+sc.l?Math.round(sc.w/(sc.w+sc.l)*100)+"%":"–"}</b>Win rate</div><div><b>${sc.w}–${sc.l}</b>Record</div><div><b>${esc(e.p.nc||"–")}</b>Champion pick</div></div>
+  <div class="key"><span><i style="background:#1f9d55"></i>Correct</span><span><i style="background:#c0392b"></i>Wrong</span><span><i style="background:var(--line)"></i>Not played yet</span></div></section>
+  ${bk}
+  <section class="day"><h2>All picks <small>${G.filter(g=>e.p[g.id]).length} of ${G.length} games</small></h2><div class="pks">${rows}</div></section></div>`}
 function render(){
   clean();
   if(filt==="bracket"){document.getElementById("list").innerHTML=bracket();stats();return}
+  if(filt==="person"){document.getElementById("list").innerHTML=personView();stats();return}
   if(filt==="stand"){document.getElementById("list").innerHTML=standings();stats();return}
   const show=G.filter(g=>filt==="all"||(filt==="cfp"&&g.k==="cfp")||(filt==="bowl"&&g.k!=="cfp")||(filt==="open"&&!P[g.id]));
   const days=[...new Set(show.map(g=>g.d))];
   document.getElementById("list").innerHTML=days.length?days.map(d=>{const gs=show.filter(g=>g.d===d);return `<section class="day"><h2>${dfmt(d)} <small>${gs.length} game${gs.length>1?"s":""}</small></h2><div class="grid">${gs.map(card).join("")}</div></section>`}).join(""):`<p class="day">Every game is picked.</p>`;
   stats()}
-function stats(){
+function stats(){if(!document.getElementById("pts"))return;
   const n=G.filter(g=>P[g.id]).length;
   let w=0,l=0,pt=0,pos=0;const fin=[];
   for(const g of G){const r=R[g.id];if(!r)continue;fin.push(g);pos+=PV(g.id);const p=P[g.id];if(!p)continue;if(p===r.winner){w++;pt+=PV(g.id)}else l++;}
@@ -307,8 +337,9 @@ const flash=t=>{const m=document.getElementById("msg");m.textContent=t;clearTime
 document.getElementById("list").addEventListener("click",e=>{const b=e.target.closest("button[data-g]");if(!b)return;snap();const id=b.dataset.g,n=b.dataset.n;if(P[id]===n)delete P[id];else P[id]=n;touch();render()});
 const setF=f=>{filt=f;document.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.f===f))};
 document.querySelectorAll(".seg button").forEach(b=>b.addEventListener("click",()=>{setF(b.dataset.f);try{history.replaceState(null,"",b.dataset.f==="bracket"?"#bracket":location.pathname)}catch(e){}render()}));
-if(location.hash==="#bracket")setF("bracket");
-addEventListener("hashchange",()=>{setF(location.hash==="#bracket"?"bracket":"stand");render()});
+function route(){const h=location.hash;if(h.startsWith("#player/")){PERSON=decodeURIComponent(h.slice(8));filt="person";document.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.f==="stand"))}else setF(h==="#bracket"?"bracket":"stand")}
+route();
+addEventListener("hashchange",()=>{route();render();scrollTo(0,0)});
 document.getElementById("favs")?.addEventListener("click",()=>{snap();let c=0;for(const g of G)if(g.fav&&!P[g.id]&&!R[g.id]){P[g.id]=g.fav;c++}
   for(const id of ["fies","cot","pea","rose","s1","s2","nc"]){const g=byId[id];if(P[id]||R[id])continue;const a=team(g,"a"),b=team(g,"b");if(!a||!b)continue;const sd=x=>+(x.match(/\((\d+)\)/)||[0,99])[1];P[id]=sd(a)<=sd(b)?a:b;c++}
   touch();render();flash(c?`Filled ${c} games with favorites or higher seeds`:"Nothing left to fill")});
