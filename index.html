@@ -63,11 +63,11 @@ header p{margin:8px 0 0;color:#d6eadc;max-width:60ch}
 </style>
 <div class="tools"><div class="wrap">
   <div class="seg" role="group" aria-label="Show">
-    <button data-f="all" aria-pressed="true">All games</button>
+    <button data-f="stand" aria-pressed="true">Leaderboard</button>
+    <button data-f="all" aria-pressed="false">All games</button>
     <button data-f="bracket" aria-pressed="false">Bracket</button>
     <button data-f="cfp" aria-pressed="false">Playoff</button>
     <button data-f="bowl" aria-pressed="false">Other bowls</button>
-    <button data-f="stand" aria-pressed="false">Standings</button>
   </div>
   <div class="acts">
     <span id="msg"></span>
@@ -124,6 +124,8 @@ div.t{cursor:default}.t.tbd{color:var(--mute);font-style:italic;font-weight:500;
 .stand th{text-align:left;font-size:13px;color:var(--mute);padding:10px 12px;border-bottom:2px solid var(--ink)}
 .stand td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
 .stand td:first-child{font:700 22px "Barlow Condensed";width:3em}
+.stand .num{text-align:right;white-space:nowrap}.stand td.num{font:700 22px "Barlow Condensed"}
+.stand tr.lead td:first-child{color:var(--acc)}
 .stand summary{cursor:pointer;font-weight:600;min-height:28px}
 .pl{list-style:none;margin:8px 0 0;padding:0;font-size:14px;columns:2 220px}
 .pl li{break-inside:avoid;padding:2px 0}.pl .w{color:#1f9d55}.pl .l{color:#c0392b}.pl .u{color:var(--mute)}
@@ -194,7 +196,7 @@ const ptl=id=>`${PV(id)} pt${PV(id)>1?"s":""}`;
 let SN={p:{},r:{}};try{SN=JSON.parse(document.getElementById("snap").textContent)}catch(e){}
 const HOST="Host";
 let E=Array.isArray(SN.e)?SN.e:[];
-let P={...SN.p},R={...SN.r},hist=[],filt="all",EDIT=false,PREF=null,wq=null;
+let P={...SN.p},R={...SN.r},hist=[],filt="stand",EDIT=false,PREF=null,wq=null;
 const save=()=>{};
 const touch=()=>push();
 function push(){if(!PREF||!EDIT)return;clearTimeout(wq);wq=setTimeout(()=>{wq=null;PREF.set({p:{...P},t:Date.now()}).catch(()=>flash("Couldn't save that pick"))},600)}
@@ -231,14 +233,40 @@ const fmtShort=d=>new Date(d+"T12:00:00").toLocaleDateString("en-US",{month:"sho
 function scoreOf(p){let pt=0,w=0,l=0;for(const g of G){const r=R[g.id],x=p&&p[g.id];if(!r||!x)continue;if(x===r.winner){w++;pt+=PV(g.id)}else l++}return{pt,w,l}}
 function standings(){
   const pos=G.reduce((a,g)=>a+(R[g.id]?PV(g.id):0),0);
-  const rows=[{name:HOST,p:P},...E.filter(e=>e&&e.p&&e.name)].map(e=>({...e,...scoreOf(e.p)})).sort((a,b)=>b.pt-a.pt||b.w-a.w||String(a.name).localeCompare(String(b.name)));
+  const src=E.length?E:[{name:HOST,p:P}];
+  const rows=src.map(e=>({...e,...scoreOf(e.p)})).map(e=>({...e,wr:e.w+e.l?e.w/(e.w+e.l):-1})).sort((a,b)=>b.pt-a.pt||b.wr-a.wr||b.w-a.w||String(a.name).localeCompare(String(b.name)));
   let rk=0,prev=null;
-  const tr=rows.map((e,i)=>{if(prev===null||e.pt!==prev){rk=i+1;prev=e.pt}
+  const tr=rows.map((e,i)=>{const key=e.pt+"|"+e.wr;if(key!==prev){rk=i+1;prev=key}
     const li=G.map(g=>{const x=e.p[g.id];if(!x)return "";const r=R[g.id];const m=r?(x===r.winner?'<b class="w">✓</b>':'<b class="l">✗</b>'):'<b class="u">•</b>';return `<li>${m} ${esc(g.bowl)}: ${esc(x)}</li>`}).join("");
-    return `<tr><td>${rk}</td><td><details><summary>${esc(e.name)}</summary><ul class="pl">${li}</ul></details></td><td><b>${e.pt}/${pos}</b></td><td>${e.w}–${e.l}</td><td>${esc(e.p.nc||"–")}</td></tr>`}).join("");
-  return `<section class="day"><h2>Standings <small>${rows.length} ${rows.length>1?"entries":"entry"} · tap a name to see their picks</small></h2>
-  <div class="scroll"><table class="stand"><thead><tr><th>#</th><th>Name</th><th>Points</th><th>Record</th><th>Champion</th></tr></thead><tbody>${tr}</tbody></table></div>
-  ${E.length?"":`<p class="bkhint">No family entries yet. They show up here once they're added from the entry form.</p>`}</section>`}
+    return `<tr class="${rk===1&&e.w+e.l?"lead":""}"><td>${rk}</td><td><details><summary>${esc(e.name)}</summary><ul class="pl">${li}</ul></details></td><td class="num">${e.wr<0?"–":Math.round(e.wr*100)+"%"}<br><small class="meta">${e.w}–${e.l}</small></td><td class="num">${e.pt}<small class="meta"> / ${pos}</small></td></tr>`}).join("");
+  return `<section class="day"><h2>Leaderboard <small>${rows.length} ${rows.length>1?"players":"player"} · tap a name to see their picks</small></h2>
+  <div class="scroll"><table class="stand"><thead><tr><th>#</th><th>Name</th><th class="num">Win rate</th><th class="num">Points</th></tr></thead><tbody>${tr}</tbody></table></div>
+  <p class="bkhint">Points per correct pick: bowl games 1 · CFP first round 2 · quarterfinals 3 · semifinals 4 · national championship 5.${SKIP.length?` ${SKIP.length} pick${SKIP.length>1?"s in the sheet didn't match a game or team and weren't":" in the sheet didn't match a game or team and wasn't"} counted.`:""}</p></section>`}
+// ---- Picks sheet (picks.csv): one row per person, first column = name, other columns = games ----
+let SKIP=[];
+function parseCSV(t){const out=[];let row=[],f="",q=false;t=t.replace(/^\uFEFF/,"");
+  for(let i=0;i<t.length;i++){const c=t[i];
+    if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+    else if(c==='"')q=true;else if(c===","){row.push(f);f=""}else if(c==="\n"||c==="\r"){if(c==="\r"&&t[i+1]==="\n")i++;row.push(f);out.push(row);row=[];f=""}else f+=c}
+  if(f!==""||row.length){row.push(f);out.push(row)}return out}
+const norm=x=>String(x).toLowerCase().replace(/\(\d+\)/g,"").replace(/&/g,"and").replace(/[^a-z0-9]/g,"");
+const colName=g=>{const n=G.filter(x=>x.bowl===g.bowl).length;if(n===1)return g.bowl;
+  const a=typeof g.a==="string"?g.a:label(g.a.w),b=typeof g.b==="string"?g.b:label(g.b.w);return `${g.bowl} (${a} vs ${b})`.replace(/\(\d+\) /g,"")};
+const CFPT=[...new Set(G.filter(g=>g.k==="cfp").flatMap(g=>[g.a,g.b]).filter(x=>typeof x==="string"))];
+function teamsFor(g){if(g.k==="cfp"&&!(typeof g.a==="string"&&typeof g.b==="string"))return CFPT;return [g.a,g.b]}
+function matchTeam(g,v){const n=norm(v);if(!n)return null;const ts=teamsFor(g);return ts.find(t=>norm(t)===n)||ts.find(t=>norm(t).startsWith(n)||n.startsWith(norm(t)))||null}
+function gamesFor(h){const n=norm(h);if(!n)return [];
+  const ex=G.filter(g=>norm(g.id)===n||norm(colName(g))===n);if(ex.length)return ex;
+  return G.filter(g=>norm(g.bowl)===n||norm(g.bowl)===n.replace(/bowl$/,"")+"bowl")}
+function loadSheet(text){const rows=parseCSV(text).filter(r=>r.some(c=>c.trim()));if(rows.length<2)return [];
+  const hdr=rows[0],cols=hdr.map((h,i)=>i?gamesFor(h):[]);SKIP=[];const out=[];
+  for(const r of rows.slice(1)){const name=(r[0]||"").trim();if(!name)continue;const p={};
+    r.forEach((v,i)=>{if(!i||!String(v).trim())return;const gs=cols[i];let hit=null;
+      for(const g of gs){if(p[g.id])continue;const t=matchTeam(g,v);if(t){hit=[g,t];break}}
+      if(hit)p[hit[0].id]=hit[1];else SKIP.push(`${name}: "${hdr[i]}" = "${v}"`)});
+    out.push({name,p})}
+  if(SKIP.length)console.warn("Picks not counted:\n"+SKIP.join("\n"));return out}
+fetch("picks.csv",{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{if(!t)return;E=loadSheet(t);render()}).catch(()=>{});
 function render(){
   clean();
   if(filt==="bracket"){document.getElementById("list").innerHTML=bracket();stats();return}
@@ -267,7 +295,7 @@ document.getElementById("list").addEventListener("click",e=>{const b=e.target.cl
 const setF=f=>{filt=f;document.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.f===f))};
 document.querySelectorAll(".seg button").forEach(b=>b.addEventListener("click",()=>{setF(b.dataset.f);try{history.replaceState(null,"",b.dataset.f==="bracket"?"#bracket":location.pathname)}catch(e){}render()}));
 if(location.hash==="#bracket")setF("bracket");
-addEventListener("hashchange",()=>{setF(location.hash==="#bracket"?"bracket":"all");render()});
+addEventListener("hashchange",()=>{setF(location.hash==="#bracket"?"bracket":"stand");render()});
 document.getElementById("favs")?.addEventListener("click",()=>{snap();let c=0;for(const g of G)if(g.fav&&!P[g.id]&&!R[g.id]){P[g.id]=g.fav;c++}
   for(const id of ["fies","cot","pea","rose","s1","s2","nc"]){const g=byId[id];if(P[id]||R[id])continue;const a=team(g,"a"),b=team(g,"b");if(!a||!b)continue;const sd=x=>+(x.match(/\((\d+)\)/)||[0,99])[1];P[id]=sd(a)<=sd(b)?a:b;c++}
   touch();render();flash(c?`Filled ${c} games with favorites or higher seeds`:"Nothing left to fill")});
