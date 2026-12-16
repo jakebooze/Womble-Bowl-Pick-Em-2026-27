@@ -128,6 +128,13 @@ div.t{cursor:default}.t.tbd{color:var(--mute);font-style:italic;font-weight:500;
 .key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mute);margin-top:6px}.key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
 .ppts{margin-top:16px;font-size:16px}.ppts h3{font-size:20px}.ppts ul{list-style:none;margin:6px 0 0;padding:0}.ppts b{color:var(--acc)}
+.lnk{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:22px;background:var(--acc);color:#fff;font-weight:700;text-decoration:none;margin-top:16px}
+.nm{display:grid;gap:6px;font-weight:600;margin-top:14px;max-width:420px}.nm input{font:inherit;min-height:44px;padding:0 12px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+.t.locked{cursor:default;color:var(--mute);border-style:dashed}.t.locked[aria-pressed=true]{background:transparent;color:var(--ink);border:2px solid var(--ink)}
+.subbar{position:sticky;bottom:0;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:24px;padding:12px 16px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 -4px 16px rgba(0,0,0,.12)}
+.subbar b{font:700 22px "Barlow Condensed"}.act{min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:15px}
+.subwarn{color:#c0392b;font-weight:600;margin-top:12px}.subdone{margin-top:18px;background:var(--card);border:1px solid var(--line);border-left:6px solid #1f9d55;border-radius:12px;padding:16px;display:grid;gap:10px}
+.subdone h3{font-size:24px}.subdone p{margin:0}.subbtns{display:flex;flex-wrap:wrap;gap:8px}.subdone textarea{width:100%;font:14px/1.4 ui-monospace,monospace;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:10px}
 .note{font-size:13px;color:var(--mute);margin-top:30px;max-width:80ch}
 </style>
 <main><div class="wrap">
@@ -194,12 +201,14 @@ const ptl=id=>`${PV(id)} pt${PV(id)>1?"s":""}`;
 let SN={p:{},r:{}};try{SN=JSON.parse(document.getElementById("snap").textContent)}catch(e){}
 const HOST="Host";
 let E=Array.isArray(SN.e)?SN.e:[];
-let P={...SN.p},R={...SN.r},hist=[],filt="stand",EDIT=false,PREF=null,wq=null;
+const DKEY="womble-draft-2026-27";let DRAFT={name:"",p:{}};try{const d=JSON.parse(localStorage.getItem(DKEY)||"null");if(d&&d.p)DRAFT={name:String(d.name||""),p:d.p}}catch(e){}
+const saveDraft=()=>{try{localStorage.setItem(DKEY,JSON.stringify({name:DRAFT.name,p:P}))}catch(e){}};
+let P={...DRAFT.p},R={...SN.r},hist=[],filt="stand",EDIT=false,PREF=null,wq=null;
 const save=()=>{};
 const touch=()=>push();
 function push(){if(!PREF||!EDIT)return;clearTimeout(wq);wq=setTimeout(()=>{wq=null;PREF.set({p:{...P},t:Date.now()}).catch(()=>flash("Couldn't save that pick"))},600)}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const label=w=>{const g=byId[w];return g.k==="cfp"&&g.bowl.includes("First")?`${team(g,"a")||"?"} / ${team(g,"b")||"?"}`:`${g.bowl} winner`};
+const label=w=>{const g=byId[w];return g.k==="cfp"&&g.bowl.includes("First")?`${team(g,"a")||"?"} / ${team(g,"b")||"?"}`:`${g.bowl==="CFP Semifinal"?g.tag:g.bowl} winner`};
 function team(g,s){const v=g[s];return typeof v==="string"?v:(P[v.w]||null)}
 function clean(){let ch=true;while(ch){ch=false;for(const g of G){const p=P[g.id];if(p&&p!==team(g,"a")&&p!==team(g,"b")){delete P[g.id];ch=true}}}}
 const dfmt=d=>new Date(d+"T12:00:00").toLocaleDateString("en-US",{weekday:"long",month:"short",day:"numeric"});
@@ -208,6 +217,7 @@ function btn(g,s){const n=team(g,s),r=R[g.id];
   const on=P[g.id]===n,ln="";
   if(r){const cls=on?(r.winner===n?"ok":"bad"):(r.winner===n?"real":"");return `<div class="t ${cls}" aria-pressed="${on}">${esc(n)}${ln}</div>`}
   if(!EDIT)return `<div class="t" aria-pressed="${on}">${esc(n)}${ln}</div>`;
+  {const k=kick(g);if(k&&k<new Date())return `<div class="t locked" aria-pressed="${on}">${esc(n)}</div>`}
   return `<button class="t" data-g="${g.id}" data-n="${esc(n)}" aria-pressed="${on}">${esc(n)}${ln}</button>`}
 function resLine(g){const r=R[g.id];if(!r)return "";const p=P[g.id];
   const v=p?(p===r.winner?"You won this pick":"You lost this pick"):"No pick made";
@@ -217,7 +227,7 @@ function atsOf(g){const r=R[g.id],p=P[g.id];if(!r||!p||!g.fav||!r.pts)return nul
   const m=fs-ds-g.sp;if(m===0)return "push";const cover=m>0?g.fav:(g.fav===g.a?g.b:g.a);return p===cover?"win":"loss"}
 function card(g){
   return `<article class="g ${g.k||""}${R[g.id]?" done":""}"><div class="top"><h3>${esc(g.bowl)}</h3>${g.tag?`<span class="tag">${esc(g.tag)}</span>`:""}</div>
-  <div class="meta"><b>${ptl(g.id)}</b> · ${esc(g.t)} · ${esc(g.tv)}<br>${esc(g.loc)}</div>
+  <div class="meta"><b>${ptl(g.id)}</b> · ${esc(kickStr(g))} · ${esc(g.tv)}<br>${esc(g.loc)}</div>
   <div class="teams">${btn(g,"a")}${btn(g,"b")}</div>${resLine(g)}
 </article>`}
 const COLS=[["First round","Dec. 18–19 · 2 pts each",["r1a","r1c","r1d","r1b"]],["Quarterfinals","Dec. 30–Jan. 1 · 3 pts each",["pea","rose","fies","cot"]],["Semifinals","Jan. 14–15 · 4 pts each",["s1","s2"]],["Championship","Jan. 25 · 5 pts",["nc"]]];
@@ -236,13 +246,14 @@ const fmtShort=d=>new Date(d+"T12:00:00").toLocaleDateString("en-US",{month:"sho
 function scoreOf(p){let pt=0,w=0,l=0;for(const g of G){const r=R[g.id],x=p&&p[g.id];if(!r||!x)continue;if(x===r.winner){w++;pt+=PV(g.id)}else l++}return{pt,w,l}}
 function standings(){
   const pos=G.reduce((a,g)=>a+(R[g.id]?PV(g.id):0),0);
-  const src=E.length?E:[{name:HOST,p:P}];
+  const src=people();
   const rows=src.map(e=>({...e,...scoreOf(e.p)})).map(e=>({...e,wr:e.w+e.l?e.w/(e.w+e.l):-1})).sort((a,b)=>b.pt-a.pt||b.wr-a.wr||b.w-a.w||String(a.name).localeCompare(String(b.name)));
   let rk=0,prev=null;
   const tr=rows.map((e,i)=>{const key=e.pt+"|"+e.wr;if(key!==prev){rk=i+1;prev=key}
     const li=G.map(g=>{const x=e.p[g.id];if(!x)return "";const r=R[g.id];const m=r?(x===r.winner?'<b class="w">✓</b>':'<b class="l">✗</b>'):'<b class="u">•</b>';return `<li>${m} ${esc(g.bowl)}: ${esc(x)}</li>`}).join("");
     return `<tr class="${rk===1&&e.w+e.l?"lead":""}"><td>${rk}</td><td><a class="pn" href="#player/${encodeURIComponent(e.name)}">${esc(e.name)}</a></td><td class="num">${e.wr<0?"–":Math.round(e.wr*100)+"%"}<br><small class="meta">${e.w}–${e.l}</small></td><td class="num">${e.pt}<small class="meta"> / ${pos}</small></td></tr>`}).join("");
   return `<section class="day"><h2>Leaderboard <small>${rows.length} ${rows.length>1?"players":"player"} · tap a name to see their picks and bracket</small></h2>
+  <a class="lnk" href="#picks">Make your picks →</a>
   <div class="scroll"><table class="stand"><thead><tr><th>#</th><th>Name</th><th class="num">Win rate</th><th class="num">Points</th></tr></thead><tbody>${tr}</tbody></table></div>
   <div class="ppts"><h3>Points Per Correct Pick:</h3><ul><li><b>+1:</b> Correct Bowl Pick</li><li><b>+2:</b> Correct First Round Pick</li><li><b>+3:</b> Correct Quarterfinal Pick</li><li><b>+4:</b> Correct Semifinal Pick</li><li><b>+5:</b> Correct National Champion</li></ul></div><p class="bkhint">${SKIP.length?` ${SKIP.length} pick${SKIP.length>1?"s in the sheet didn't match a game or team and weren't":" in the sheet didn't match a game or team and wasn't"} counted.`:""}</p></section>`}
 // ---- Picks sheet (picks.csv): one row per person, first column = name, other columns = games ----
@@ -271,7 +282,7 @@ function loadForm(rows,hdr){const ni=hdr.findIndex(h=>norm(h)==="name"),pi=hdr.f
       let hit=null;for(const g of gs){if(p[g.id])continue;const t=matchTeam(g,v);if(t){hit=[g,t];break}}
       if(hit)p[hit[0].id]=hit[1];else SKIP.push(`${name}: "${lab}" = "${v}"`)}
     const ts=ti>=0?Date.parse(r[ti])||0:0,k=norm(name),old=by.get(k);
-    if(!old||ts>=old.ts)by.set(k,{name,p,ts})}
+    if(!old)by.set(k,{name,p,ts});else if(ts>=old.ts)by.set(k,{name,p:{...old.p,...p},ts});else old.p={...p,...old.p}}
   return [...by.values()]}
 function loadSheet(text){const rows=parseCSV(text).filter(r=>r.some(c=>c.trim()));if(rows.length<2)return [];
   if(rows[0].some(h=>norm(h)==="picks")&&rows[0].some(h=>norm(h)==="name"))return loadForm(rows,rows[0]);
@@ -284,7 +295,7 @@ function loadSheet(text){const rows=parseCSV(text).filter(r=>r.some(c=>c.trim())
   if(SKIP.length)console.warn("Picks not counted:\n"+SKIP.join("\n"));return out}
 fetch("picks.csv",{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{if(!t)return;E=loadSheet(t);render()}).catch(()=>{});
 let PERSON=null;
-function people(){return E.length?E:[{name:HOST,p:P}]}
+function people(){return E.length?E:[{name:HOST,p:SN.p||{}}]}
 function personView(){
   const e=people().find(x=>x.name===PERSON);
   if(!e)return `<section class="day"><a class="back" href="#">← Leaderboard</a><p class="bkhint">${E.length?"No one by that name is on the leaderboard.":"Loading picks…"}</p></section>`;
@@ -300,9 +311,26 @@ function personView(){
   <div class="key"><span><i style="background:#1f9d55"></i>Correct</span><span><i style="background:#c0392b"></i>Wrong</span><span><i style="background:var(--line)"></i>Not played yet</span></div></section>
   ${bk}
   <section class="day"><h2>All picks <small>${G.filter(g=>e.p[g.id]).length} of ${G.length} games</small></h2><div class="pks">${rows}</div></section></div>`}
+// Google Form prefill link: make a prefilled link with any text in Name and Picks and paste it here.
+// The first entry.* field is Name, the second is Picks.
+const FORM_PREFILL="";
+function formUrl(name,picks){if(!FORM_PREFILL)return null;try{const u=new URL(FORM_PREFILL);const ks=[...u.searchParams.keys()].filter(k=>/^entry\.\d+$/.test(k));if(ks.length<2)return null;
+  u.searchParams.set(ks[0],name);u.searchParams.set(ks[1],picks);u.searchParams.set("usp","pp_url");return u.toString()}catch(e){return null}}
+const formLabel=g=>g.id.startsWith("r1")?`CFP First Round: ${String(g.a).replace(/\(\d+\)\s*/,"")} vs ${String(g.b).replace(/\(\d+\)\s*/,"")}`:g.id==="s1"?"CFP Semifinal (Peach/Rose winners)":g.id==="s2"?"CFP Semifinal (Fiesta/Cotton winners)":g.bowl;
+const pickText=()=>G.map((g,i)=>`${i+1}. ${formLabel(g)}: ${P[g.id]||"No pick"}`).join("\n");
+function picksView(){
+  const open=G.filter(g=>!R[g.id]&&!(kick(g)&&kick(g)<new Date())),done=open.filter(g=>P[g.id]).length;
+  const days=[...new Set(G.filter(g=>!R[g.id]).map(g=>g.d))];
+  return `<section class="day mp"><a class="back" href="#">← Leaderboard</a><h2>Make your picks <small>Tap a team to pick it. Playoff winners move on to the next round.</small></h2>
+  <label class="nm">Your name<input id="pname" type="text" autocomplete="name" placeholder="First and last name" value="${esc(DRAFT.name)}"></label>
+  <p class="bkhint">Your picks are saved on this device until you submit. Finished games are hidden and games that have kicked off are locked.</p></section>
+  ${days.map(d=>{const gs=G.filter(g=>g.d===d&&!R[g.id]);return `<section class="day"><h2>${dfmt(d)} <small>${gs.length} game${gs.length>1?"s":""}</small></h2><div class="grid">${gs.map(card).join("")}</div></section>`}).join("")}
+  <div class="subbar"><span><b>${done}</b> of ${open.length} open games picked</span><button class="act hot" id="submitp">Submit picks</button></div>
+  <div id="subout"></div>`}
 function render(){
   clean();
   if(filt==="bracket"){document.getElementById("list").innerHTML=bracket();stats();return}
+  if(filt==="picks"){document.getElementById("list").innerHTML=picksView();return}
   if(filt==="person"){document.getElementById("list").innerHTML=personView();stats();return}
   if(filt==="stand"){document.getElementById("list").innerHTML=standings();stats();return}
   const show=G.filter(g=>filt==="all"||(filt==="cfp"&&g.k==="cfp")||(filt==="bowl"&&g.k!=="cfp")||(filt==="open"&&!P[g.id]));
@@ -325,10 +353,22 @@ function stats(){if(!document.getElementById("pts"))return;
 }
 const snap=()=>{hist.push(JSON.stringify(P));if(hist.length>50)hist.shift()};
 const flash=t=>{const m=document.getElementById("msg");if(!m)return;m.textContent=t;clearTimeout(flash.t);flash.t=setTimeout(()=>m.textContent="",2500)};
-document.getElementById("list").addEventListener("click",e=>{const b=e.target.closest("button[data-g]");if(!b)return;snap();const id=b.dataset.g,n=b.dataset.n;if(P[id]===n)delete P[id];else P[id]=n;touch();render()});
+document.getElementById("list").addEventListener("click",e=>{const b=e.target.closest("button[data-g]");if(!b)return;snap();const id=b.dataset.g,n=b.dataset.n;if(P[id]===n)delete P[id];else P[id]=n;clean();saveDraft();render()});
 const setF=f=>{filt=f;document.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.f===f))};
 document.querySelectorAll(".seg button").forEach(b=>b.addEventListener("click",()=>{setF(b.dataset.f);try{history.replaceState(null,"",b.dataset.f==="bracket"?"#bracket":location.pathname)}catch(e){}render()}));
-function route(){const h=location.hash;if(h.startsWith("#player/")){PERSON=decodeURIComponent(h.slice(8));filt="person";document.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.f==="stand"))}else setF("stand")}
+document.getElementById("list").addEventListener("input",e=>{if(e.target.id==="pname"){DRAFT.name=e.target.value;saveDraft()}});
+async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(e){const a=document.createElement("textarea");a.value=t;a.style.position="fixed";a.style.opacity="0";document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand("copy")}catch(_){}a.remove();return ok}}
+document.getElementById("list").addEventListener("click",async e=>{const out=document.getElementById("subout");
+  if(e.target.id==="submitp"){const name=DRAFT.name.trim();
+    if(!name){out.innerHTML=`<p class="subwarn">Type your name at the top first.</p>`;document.getElementById("pname").focus();return}
+    const picks=pickText(),fu=formUrl(name,picks),win=fu?window.open(fu,"_blank"):null,ok=await copyText(name+"\n\n"+picks);
+    if(fu){out.innerHTML=`<section class="subdone"><h3>Almost done!</h3><p>The Google Form ${win?"opened in a new tab":"is ready"} with your name and picks filled in. <b>Press Submit on the form</b> to send them.</p>
+    <div class="subbtns"><a class="lnk" style="margin:0" href="${esc(fu)}" target="_blank" rel="noopener">Open the filled-in form</a></div></section>`;out.scrollIntoView({behavior:"smooth",block:"start"});return}
+    out.innerHTML=`<section class="subdone"><h3>${ok?"Copied!":"Copy your picks below"}</h3><p>${ok?"Your name and picks are on your clipboard.":"Your browser blocked copying. Use the buttons below."} Paste them into the Google Form: your name in <b>Name</b> and the numbered list in <b>Picks</b>.</p>
+    <div class="subbtns"><button class="act" data-copy="name">Copy name only</button><button class="act" data-copy="picks">Copy picks only</button></div>
+    <textarea readonly rows="10">${esc(name+"\n\n"+picks)}</textarea></section>`;out.scrollIntoView({behavior:"smooth",block:"start"});return}
+  const c=e.target.closest("[data-copy]");if(c){const ok=await copyText(c.dataset.copy==="name"?DRAFT.name.trim():pickText());c.textContent=ok?"Copied!":"Couldn't copy"}});
+function route(){const h=location.hash;EDIT=h==="#picks";if(EDIT){filt="picks";P={...P};return}if(h.startsWith("#player/")){PERSON=decodeURIComponent(h.slice(8));filt="person";document.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.f==="stand"))}else setF("stand")}
 route();
 addEventListener("hashchange",()=>{route();render();scrollTo(0,0)});
 document.getElementById("favs")?.addEventListener("click",()=>{snap();let c=0;for(const g of G)if(g.fav&&!P[g.id]&&!R[g.id]){P[g.id]=g.fav;c++}
