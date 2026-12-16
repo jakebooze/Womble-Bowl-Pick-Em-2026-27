@@ -106,6 +106,8 @@ div.t{cursor:default}.t.tbd{color:var(--mute);font-style:italic;font-weight:500;
 .stand td:first-child{font:700 22px "Barlow Condensed";width:3em}
 .stand .num{text-align:right;white-space:nowrap}.stand td.num{font:700 22px "Barlow Condensed"}
 .medal{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:50%;color:var(--card);font:700 21px/1 "Barlow Condensed";text-shadow:0 1px 1px rgba(0,0,0,.35);box-shadow:inset 0 -3px 0 rgba(0,0,0,.18),0 1px 2px rgba(0,0,0,.2)}
+.medal.tie{width:auto;min-width:36px;padding:0 9px;border-radius:18px}
+.stand td:first-child{white-space:nowrap}
 .md1{background:radial-gradient(circle at 35% 30%,#ffe79a,#e2b007 55%,#b8860b)}
 .md2{background:radial-gradient(circle at 35% 30%,#f4f5f7,#bfc4cc 55%,#8d939c)}
 .md3{background:radial-gradient(circle at 35% 30%,#f0c29a,#cd7f32 55%,#99582a)}
@@ -248,14 +250,16 @@ const kickStr=g=>{const k=kick(g);if(!k)return fmtShort(g.d);return k.toLocaleSt
 const stadium=g=>g.loc.split(",")[0];
 const fmtShort=d=>new Date(d+"T12:00:00").toLocaleDateString("en-US",{month:"short",day:"numeric"});
 function scoreOf(p){let pt=0,w=0,l=0;for(const g of G){const r=R[g.id],x=p&&p[g.id];if(!r||!x)continue;if(x===r.winner){w++;pt+=PV(g.id)}else l++}return{pt,w,l}}
+function ranked(){
+  const rows=people().map(e=>({...e,...scoreOf(e.p)})).map(e=>({...e,wr:e.w+e.l?e.w/(e.w+e.l):-1})).sort((a,b)=>b.pt-a.pt||b.wr-a.wr||b.w-a.w||String(a.name).localeCompare(String(b.name)));
+  const key=e=>e.pt+"|"+e.wr,cnt={};rows.forEach(e=>cnt[key(e)]=(cnt[key(e)]||0)+1);
+  let rk=0,prev=null;rows.forEach((e,i)=>{if(key(e)!==prev){rk=i+1;prev=key(e)}e.rk=rk;e.tied=cnt[key(e)]>1;e.rl=(e.tied?"T-":"")+rk});return rows}
 function standings(){
   const pos=G.reduce((a,g)=>a+(R[g.id]?PV(g.id):0),0);
-  const src=people();
-  const rows=src.map(e=>({...e,...scoreOf(e.p)})).map(e=>({...e,wr:e.w+e.l?e.w/(e.w+e.l):-1})).sort((a,b)=>b.pt-a.pt||b.wr-a.wr||b.w-a.w||String(a.name).localeCompare(String(b.name)));
-  let rk=0,prev=null;
-  const tr=rows.map((e,i)=>{const key=e.pt+"|"+e.wr;if(key!==prev){rk=i+1;prev=key}
+  const rows=ranked();
+  const tr=rows.map(e=>{const rk=e.rk;
     const li=G.map(g=>{const x=e.p[g.id];if(!x)return "";const r=R[g.id];const m=r?(x===r.winner?'<b class="w">✓</b>':'<b class="l">✗</b>'):'<b class="u">•</b>';return `<li>${m} ${esc(g.bowl)}: ${esc(x)}</li>`}).join("");
-    return `<tr><td>${rk<=3&&e.w+e.l?`<span class="medal md${rk}" aria-label="${["1st","2nd","3rd"][rk-1]} place">${rk}</span>`:rk}</td><td><a class="pn" href="#player/${encodeURIComponent(e.name)}">${esc(e.name)}</a></td><td class="num">${e.wr<0?"–":Math.round(e.wr*100)+"%"}<br><small class="meta">${e.w}–${e.l}</small></td><td class="num">${e.pt}<small class="meta"> / ${pos}</small></td></tr>`}).join("");
+    return `<tr><td>${rk<=3&&e.w+e.l?`<span class="medal md${rk}${e.tied?" tie":""}" aria-label="${e.tied?"Tied for ":""}${["1st","2nd","3rd"][rk-1]} place">${e.rl}</span>`:e.rl}</td><td><a class="pn" href="#player/${encodeURIComponent(e.name)}">${esc(e.name)}</a></td><td class="num">${e.wr<0?"–":Math.round(e.wr*100)+"%"}<br><small class="meta">${e.w}–${e.l}</small></td><td class="num">${e.pt}<small class="meta"> / ${pos}</small></td></tr>`}).join("");
   return `<section class="day"><h2>Leaderboard <small>${rows.length} ${rows.length>1?"players":"player"} · tap a name to see their picks and bracket</small></h2>
   <a class="lnk" href="#picks">Make your picks →</a>
   <div class="scroll"><table class="stand"><thead><tr><th>#</th><th>Name</th><th class="num">Win rate</th><th class="num">Points</th></tr></thead><tbody>${tr}</tbody></table></div>
@@ -307,7 +311,7 @@ function personView(){
   const e=people().find(x=>x.name===PERSON);
   if(!e)return `<section class="day"><a class="back" href="#">← Leaderboard</a><p class="bkhint">${E.length?"No one by that name is on the leaderboard.":"Loading picks…"}</p></section>`;
   const sc=scoreOf(e.p),pos=G.reduce((a,g)=>a+(R[g.id]?PV(g.id):0),0);
-  const all=people().map(x=>scoreOf(x.p).pt).sort((a,b)=>b-a),rank=all.indexOf(sc.pt)+1;
+  const all=ranked(),me=all.find(x=>x.name===e.name),rank=me?me.rl:"–";
   const rows=G.map(g=>{const saved=P;P=e.p;const a=team(g,"a")||"TBD",b=team(g,"b")||"TBD";P=saved;
     const x=e.p[g.id],r=R[g.id],cls=x&&r?(x===r.winner?"w":"l"):"";
     const st=!x?"No pick":r?(x===r.winner?`✓ +${PV(g.id)}`:"✗ 0"):`${ptl(g.id)}`;
