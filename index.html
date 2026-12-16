@@ -124,6 +124,7 @@ div.t{cursor:default}.t.tbd{color:var(--mute);font-style:italic;font-weight:500;
 .pv .t[aria-pressed=true]:not(.ok):not(.bad){background:transparent;color:var(--ink);border:2px solid var(--ink)}
 .pv .t[aria-pressed=true]:not(.ok):not(.bad)::after{content:"Pick";font-size:13px}
 .pv .t.real:not(.ok):not(.bad){border-color:var(--line);border-style:dashed;color:var(--mute)}
+.tro{margin-left:auto;font-size:18px;line-height:1;text-decoration:none;display:inline-block}.t .tro+*{margin-left:8px}.tro.big{display:block;margin:0 auto 6px;font-size:40px}
 .champbox.ok{border-left-color:#1f9d55;color:#1f9d55}.champbox.bad{border-left-color:#c0392b;color:#c0392b;text-decoration:line-through}
 .key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mute);margin-top:6px}.key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
@@ -214,7 +215,7 @@ function clean(){let ch=true;while(ch){ch=false;for(const g of G){const p=P[g.id
 const dfmt=d=>new Date(d+"T12:00:00").toLocaleDateString("en-US",{weekday:"long",month:"short",day:"numeric"});
 function btn(g,s){const n=team(g,s),r=R[g.id];
   if(!n)return `<div class="t tbd">Winner: ${esc(label(g[s].w))}</div>`;
-  const on=P[g.id]===n,ln="";
+  const on=P[g.id]===n,ln=g.id==="nc"&&on?`<span class="tro" aria-label="National champion pick">🏆</span>`:"";
   if(r){const cls=on?(r.winner===n?"ok":"bad"):(r.winner===n?"real":"");return `<div class="t ${cls}" aria-pressed="${on}">${esc(n)}${ln}</div>`}
   if(!EDIT)return `<div class="t" aria-pressed="${on}">${esc(n)}${ln}</div>`;
   {const k=kick(g);if(k&&k<new Date())return `<div class="t locked" aria-pressed="${on}">${esc(n)}</div>`}
@@ -236,7 +237,7 @@ function bracket(title="Playoff bracket",sub="Tap a team to send it to the next 
     return `<div class="m"><div class="mh">${esc(h)}<span class="mk">${esc(kickStr(g))}</span><span class="mk">${esc(g.loc)}</span></div>${btn(g,"a")}${btn(g,"b")}${R[id]?`<div class="mr">Final: ${esc(R[id].score||R[id].winner)}</div>`:""}</div>`};
   return `<section class="day"><h2>${esc(title)} <small>${esc(sub)}</small></h2><p class="bkhint">Seeds 1–4 have byes and start in the quarterfinals. On a phone, scroll sideways.</p>
   <div class="bk scroll">${COLS.map(([h,d,ids])=>`<div class="col"><h3>${h}<small>${d}</small></h3><div class="ms">${ids.map(box).join("")}</div></div>`).join("")}
-  <div class="col"><h3>Champion<small>${esc(who)}</small></h3><div class="ms"><div class="m champbox ${R.nc&&P.nc?(R.nc.winner===P.nc?"ok":"bad"):""}">${esc(P.nc||"?")}</div></div></div></div></section>`}
+  <div class="col"><h3>Champion<small>${esc(who)}</small></h3><div class="ms"><div class="m champbox ${R.nc&&P.nc?(R.nc.winner===P.nc?"ok":"bad"):""}">${P.nc?`<span class="tro big" aria-hidden="true">🏆</span>${esc(P.nc)}`:"?"}</div></div></div></div></section>`}
 function kick(g){const m=String(g.t).match(/^(noon|(\d{1,2})(?::(\d{2}))?\s*([ap])\.?m\.?)\s*ET/i);if(!m)return null;
   let h=m[1].toLowerCase()==="noon"?12:+m[2]%12+(m[4].toLowerCase()==="p"?12:0),mi=m[3]?+m[3]:0;
   const [y,mo,da]=g.d.split("-").map(Number);return new Date(Date.UTC(y,mo-1,da,h+5,mi))}
@@ -307,7 +308,7 @@ function personView(){
     return `<div class="pk ${cls}"><div class="gn">${esc(g.k==="cfp"&&g.tag&&g.bowl==="CFP Semifinal"?g.tag+" (Semifinal)":g.bowl)}<small>${esc(g.k==="cfp"?kickStr(g)+" · "+stadium(g):fmtShort(g.d))}</small></div><div class="mu">${esc(a)} vs. ${esc(b)}${r?`<br>Final: ${esc(r.score||r.winner)}`:""}</div><div class="pc">${esc(x||"–")}</div><div class="st">${esc(st)}</div></div>`}).join("");
   const saved=P;P=e.p;const bk=bracket(`${e.name}'s bracket`,"Their playoff picks, round by round",`${e.name}'s pick`);P=saved;
   return `<div class="pv"><section class="day"><a class="back" href="#">← Leaderboard</a><h2>${esc(e.name)} <small>Rank ${rank} of ${all.length}</small></h2>
-  <div class="psum"><div><b>${sc.pt}<small class="meta"> / ${pos}</small></b>Points</div><div><b>${sc.w+sc.l?Math.round(sc.w/(sc.w+sc.l)*100)+"%":"–"}</b>Win rate</div><div><b>${sc.w}–${sc.l}</b>Record</div><div><b>${esc(e.p.nc||"–")}</b>Champion pick</div></div>
+  <div class="psum"><div><b>${sc.pt}<small class="meta"> / ${pos}</small></b>Points</div><div><b>${sc.w+sc.l?Math.round(sc.w/(sc.w+sc.l)*100)+"%":"–"}</b>Win rate</div><div><b>${sc.w}–${sc.l}</b>Record</div><div><b>${e.p.nc?"🏆 "+esc(e.p.nc):"–"}</b>Champion pick</div></div>
   <div class="key"><span><i style="background:#1f9d55"></i>Correct</span><span><i style="background:#c0392b"></i>Wrong</span><span><i style="background:var(--line)"></i>Not played yet</span></div></section>
   ${bk}
   <section class="day"><h2>All picks <small>${G.filter(g=>e.p[g.id]).length} of ${G.length} games</small></h2><div class="pks">${rows}</div></section></div>`}
