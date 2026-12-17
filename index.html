@@ -303,7 +303,12 @@ function loadSheet(text){const rows=parseCSV(text).filter(r=>r.some(c=>c.trim())
 // Live picks: the form responses sheet, published to the web as CSV. picks.csv in the repo is the backup.
 const SHEET_CSV="https://docs.google.com/spreadsheets/d/e/2PACX-1vSqZxbiKSRAcLXtmdpRxnBFiqRVIebhX0C1WtW3BjQ_Tirvl9GPEDJ6zgcYSe1GcOxam6MfJ5ERInAZ/pub?output=csv";
 const getCSV=(u,ms)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);return fetch(u,{cache:"no-store",signal:c.signal}).then(r=>r.ok?r.text():"").then(x=>{clearTimeout(t);return /^\uFEFF?[^\n<]*name/i.test(x)?x:""}).catch(()=>"")};
-(async()=>{let t=await getCSV(SHEET_CSV+"&t="+Date.now(),8000);if(!t)t=await getCSV("picks.csv",8000);if(!t)return;E=loadSheet(t);render()})();
+// Merge both sources: backup rows first, live sheet rows after, so the sheet wins where they overlap
+// and nobody disappears when Google's published copy lags behind.
+(async()=>{const [live,bak]=await Promise.all([getCSV(SHEET_CSV+"&t="+Date.now(),8000),getCSV("picks.csv?t="+Date.now(),8000)]);
+  const rows=t=>t?parseCSV(t).filter(r=>r.some(c=>c.trim())):[];const L=rows(live),B=rows(bak);
+  const all=L.length?[L[0],...B.slice(1),...L.slice(1)]:B;if(all.length<2)return;
+  E=loadSheet(all.map(r=>r.map(c=>/[",\n\r]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c).join(",")).join("\n"));render()})();
 let PERSON=null;
 function people(){return E.length?E:[{name:HOST,p:SN.p||{}}]}
 function personView(){
