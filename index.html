@@ -121,7 +121,7 @@ div.t{cursor:default}.t.tbd{color:var(--mute);font-style:italic;font-weight:500;
 .psum b{display:block;font:700 30px var(--mono);color:var(--ink);line-height:1}
 .pks{display:grid;gap:6px;margin-top:14px}
 .pk{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.5fr) minmax(0,1.2fr) 5.5em;gap:2px 14px;align-items:center;padding:10px 14px;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--line);border-radius:8px;font-size:15px}
-.pk .gn{font-weight:600}.cfpl{display:inline-block;width:16px;height:21px;margin-right:7px;vertical-align:-4px;background:url(img/cfp.png) center/contain no-repeat}@media (prefers-color-scheme:dark){.cfpl{background-image:url(img/cfp-dark.png)}}.pk .gn small,.pk .mu{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.pk .gn{font-weight:600}.bl{width:34px;height:26px;object-fit:contain;margin-right:7px;vertical-align:-7px}.cfpl{display:inline-block;width:34px;height:26px;margin-right:7px;vertical-align:-7px;background:url(img/cfp.png) center/contain no-repeat}@media (prefers-color-scheme:dark){.cfpl{background-image:url(img/cfp-dark.png)}}.pk .gn small,.pk .mu{display:block;font-weight:400;color:var(--mute);font-size:13px}
 .pk .pc{font-weight:700}.pk .st{text-align:right;font-weight:700;font-size:14px;color:var(--mute)}
 .pk.w{border-left-color:#1f9d55;background:light-dark(#e8f6ed,#12301f)}.pk.w .pc,.pk.w .st{color:light-dark(#157a40,#5fd896)}
 .pk.l{border-left-color:#c0392b;background:light-dark(#fbeceb,#3a1816)}.pk.l .pc,.pk.l .st{color:light-dark(#b03024,#ff8f80)}.pk.l .pc{text-decoration:line-through}
@@ -274,6 +274,7 @@ function parseCSV(t){const out=[];let row=[],f="",q=false;t=t.replace(/^\uFEFF/,
 const norm=x=>String(x).toLowerCase().replace(/\(\d+\)/g,"").replace(/&/g,"and").replace(/[^a-z0-9]/g,"");
 const colName=g=>{const n=G.filter(x=>x.bowl===g.bowl).length;if(n===1)return g.bowl;
   const a=typeof g.a==="string"?g.a:label(g.a.w),b=typeof g.b==="string"?g.b:label(g.b.w);return `${g.bowl} (${a} vs ${b})`.replace(/\(\d+\) /g,"")};
+const BL=new Set("af ala armynavy az bham boca cac celeb cit cure fcc fen fr frb gasp gat haw hol ind lib lv mayo mc mil myr nm no pin poin pop pot pr rq sj sun tx v68 vet".split(" "));
 const CFPT=[...new Set(G.filter(g=>g.k==="cfp").flatMap(g=>[g.a,g.b]).filter(x=>typeof x==="string"))];
 function teamsFor(g){if(g.k==="cfp"&&!(typeof g.a==="string"&&typeof g.b==="string"))return CFPT;return [g.a,g.b]}
 function matchTeam(g,v){const n=norm(v);if(!n)return null;const ts=teamsFor(g);return ts.find(t=>norm(t)===n)||ts.find(t=>norm(t).startsWith(n)||n.startsWith(norm(t)))||null}
@@ -316,7 +317,7 @@ function personView(){
   const rows=G.map(g=>{const saved=P;P=e.p;const a=team(g,"a")||"TBD",b=team(g,"b")||"TBD";P=saved;
     const x=e.p[g.id],r=R[g.id],cls=x&&r?(x===r.winner?"w":"l"):"";
     const st=!x?"No pick":r?(x===r.winner?`✓ +${PV(g.id)}`:"✗ 0"):`${ptl(g.id)}`;
-    return `<div class="pk ${cls}"><div class="gn">${g.k==="cfp"?`<span class="cfpl" role="img" aria-label="College Football Playoff"></span>`:""}${esc(g.k==="cfp"&&g.tag&&g.bowl==="CFP Semifinal"?g.tag+" (Semifinal)":g.bowl)}<small>${esc(g.k==="cfp"?kickStr(g)+" · "+stadium(g):fmtShort(g.d))}</small></div><div class="mu">${esc(a)} vs. ${esc(b)}${r?`<br>Final: ${esc(r.score||r.winner)}`:""}</div><div class="pc">${esc(x||"–")}</div><div class="st">${esc(st)}</div></div>`}).join("");
+    return `<div class="pk ${cls}"><div class="gn">${g.k==="cfp"?`<span class="cfpl" role="img" aria-label="College Football Playoff"></span>`:BL.has(g.id)?`<picture>${g.id==="fr"?`<source media="(prefers-color-scheme: dark)" srcset="img/bowls/fr-dark.png">`:""}<img class="bl" src="img/bowls/${g.id}.png" alt="" loading="lazy"></picture>`:""}${esc(g.k==="cfp"&&g.tag&&g.bowl==="CFP Semifinal"?g.tag+" (Semifinal)":g.bowl)}<small>${esc(g.k==="cfp"?kickStr(g)+" · "+stadium(g):fmtShort(g.d))}</small></div><div class="mu">${esc(a)} vs. ${esc(b)}${r?`<br>Final: ${esc(r.score||r.winner)}`:""}</div><div class="pc">${esc(x||"–")}</div><div class="st">${esc(st)}</div></div>`}).join("");
   const saved=P;P=e.p;const bk=bracket(`${e.name}'s bracket`,"Their playoff picks, round by round",`${e.name}'s pick`);P=saved;
   return `<div class="pv"><section class="day"><a class="back" href="#">← Leaderboard</a><h2>${esc(e.name)} <small>Rank ${rank} of ${all.length}</small></h2>
   <div class="psum"><div><b>${sc.pt}<small class="meta"> / ${pos}</small></b>Points</div><div><b>${sc.w+sc.l?Math.round(sc.w/(sc.w+sc.l)*100)+"%":"–"}</b>Win rate</div><div><b>${sc.w}–${sc.l}</b>Record</div><div><b>${e.p.nc?"🏆 "+esc(e.p.nc):"–"}</b>Champion pick</div></div>
