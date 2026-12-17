@@ -257,9 +257,9 @@ function ranked(){
 function standings(){
   const pos=G.reduce((a,g)=>a+(R[g.id]?PV(g.id):0),0);
   const rows=ranked();
-  const tr=rows.map(e=>{const rk=e.rk;
+  const tr=rows.map((e,i)=>{const rk=e.rk,last=i===rows.length-1&&rows.length>1;
     const li=G.map(g=>{const x=e.p[g.id];if(!x)return "";const r=R[g.id];const m=r?(x===r.winner?'<b class="w">✓</b>':'<b class="l">✗</b>'):'<b class="u">•</b>';return `<li>${m} ${esc(g.bowl)}: ${esc(x)}</li>`}).join("");
-    return `<tr><td>${rk<=3&&e.w+e.l?`<span class="medal md${rk}${e.tied?" tie":""}" aria-label="${e.tied?"Tied for ":""}${["1st","2nd","3rd"][rk-1]} place">${e.rl}</span>`:e.rl}</td><td><a class="pn" href="#player/${encodeURIComponent(e.name)}">${esc(e.name)}</a></td><td class="num">${e.pt}<small class="meta"> / ${pos}</small></td><td class="num">${e.wr<0?"–":Math.round(e.wr*100)+"%"}<br><small class="meta">${e.w}–${e.l}</small></td></tr>`}).join("");
+    return `<tr><td>${last?`<span class="plunger" role="img" aria-label="Last place">🪠</span>`:rk<=3&&e.w+e.l?`<span class="medal md${rk}${e.tied?" tie":""}" aria-label="${e.tied?"Tied for ":""}${["1st","2nd","3rd"][rk-1]} place">${e.rl}</span>`:e.rl}</td><td><a class="pn" href="#player/${encodeURIComponent(e.name)}">${esc(e.name)}</a></td><td class="num">${e.pt}<small class="meta"> / ${pos}</small></td><td class="num">${e.wr<0?"–":Math.round(e.wr*100)+"%"}<br><small class="meta">${e.w}–${e.l}</small></td></tr>`}).join("");
   return `<section class="day"><h2>Leaderboard <small>${rows.length} ${rows.length>1?"players":"player"} · tap a name to see their picks and bracket</small></h2>
   <div class="lbtns"><a class="lnk" href="#picks">Make your picks →</a><button class="act" id="copylb">Copy Leaderboard</button></div>
   <div class="scroll"><table class="stand"><thead><tr><th>#</th><th>Name</th><th class="num">Points</th><th class="num">Win rate</th></tr></thead><tbody>${tr}</tbody></table></div>
@@ -409,7 +409,7 @@ h2,h3,.stand th,.lnk,.act,.tag,.back,.key{text-transform:uppercase;letter-spacin
 header{background:#0b1f3a!important;background-image:none!important;border-bottom:4px solid #e8b923!important}
 header .wrap{padding-block:22px 18px}
 header h1{color:#e8b923!important;font-size:clamp(26px,4.4vw,44px)!important;font-weight:800;letter-spacing:-.01em;text-transform:uppercase}
-header h1::before{content:"";display:inline-block;width:.55em;height:.55em;background:#fff;margin-right:.35em;vertical-align:.08em}
+.plunger{font-size:26px;line-height:1}
 .day h2{font-size:20px;font-weight:800;border-bottom:2px solid var(--ink)}.day h2 small{font:500 12px var(--mono);text-transform:none;letter-spacing:0}
 .stand{border:1px solid var(--ink);box-shadow:none!important;font-size:15px}
 .stand th{font-size:11px;font-weight:700;color:var(--mute);background:light-dark(#f2f2f2,#111);border-bottom:1px solid var(--ink)!important}
