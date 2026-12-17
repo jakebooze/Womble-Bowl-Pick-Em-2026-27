@@ -126,8 +126,8 @@ div.t{cursor:default}.t.tbd{color:var(--mute);font-style:italic;font-weight:500;
 .pk.w{border-left-color:#1f9d55;background:light-dark(#e8f6ed,#12301f)}.pk.w .pc,.pk.w .st{color:light-dark(#157a40,#5fd896)}
 .pk.l{border-left-color:#c0392b;background:light-dark(#fbeceb,#3a1816)}.pk.l .pc,.pk.l .st{color:light-dark(#b03024,#ff8f80)}.pk.l .pc{text-decoration:line-through}
 @media(max-width:640px){.pk{grid-template-columns:minmax(0,1fr) auto}.pk .mu{grid-column:1/-1}}
-.pv .t[aria-pressed=true]:not(.ok):not(.bad){background:transparent;color:var(--ink);border:2px solid var(--ink)}
-.pv .t[aria-pressed=true]:not(.ok):not(.bad)::after{content:"Pick";font-size:13px}
+.pv .t[aria-pressed=true]:not(.ok):not(.bad){background:transparent;color:var(--ink);border:3px solid var(--acc);border-radius:999px}
+.pv .t[aria-pressed=true]:not(.ok):not(.bad)::after{content:none}
 .pv .t.real:not(.ok):not(.bad){border-color:var(--line);border-style:dashed;color:var(--mute)}
 .tro{margin-left:6px;margin-right:auto;font-size:18px;line-height:1;text-decoration:none;display:inline-block}.t .tro+*{margin-left:8px}.tro.big{display:block;margin:0 auto 6px;font-size:40px}
 .champbox.ok{border-left-color:#1f9d55;color:#1f9d55}.champbox.bad{border-left-color:#c0392b;color:#c0392b;text-decoration:line-through}
