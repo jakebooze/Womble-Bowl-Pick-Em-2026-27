@@ -6,13 +6,13 @@
 <title>Womble Family Bowl Pick'Em 2026–27</title>
 <meta name="claude:search" content="A college football bowl pick'em for the 2026-27 season covering every bowl game, the HBCU Celebration Bowl and the full College Football Playoff bracket. Tap a team to pick the winner; playoff picks flow forward into the quarterfinals, semifinals and title game. Each game shows the point spread, total. A bracket view lays out the playoff from first round to champion. Picks can be copied or downloaded as a PDF list of matchups, teams and winners. Works like a bracket challenge or office pool sheet.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--navy:#0b1f3a;--gold:#e8b923;--bg:light-dark(#ffffff,#000000);--card:light-dark(#ffffff,#0f1115);--ink:light-dark(#0a0a0a,#f5f5f5);--mute:light-dark(#5b6270,#9aa1ad);--line:light-dark(#dde1e7,#262a31);--turf:light-dark(#0b1f3a,#3e6aa8);--turf2:#0b1f3a;--acc:light-dark(#b8890a,#e8b923);--pick:light-dark(#0b1f3a,#e8b923);--pickink:light-dark(#fff,#0b1f3a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:var(--mono);line-height:1.05;margin:0}
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .wrap{max-width:1240px;margin:0 auto;padding:0 16px}
@@ -27,10 +27,10 @@ header .wrap{padding-block:28px 22px}
 header h1{font-size:clamp(36px,6vw,56px);color:#e8b923}
 header p{margin:8px 0 0;color:#d6eadc;max-width:60ch}
 .score{background:#061429;border-radius:14px;padding:16px 18px;display:grid;gap:10px}
-.score b{font-family:"Barlow Condensed";font-size:40px;line-height:1}
+.score b{font-family:var(--mono);font-size:40px;line-height:1}
 .bar{height:10px;background:rgba(255,255,255,.15);border-radius:6px;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--acc);width:0;transition:width .3s}
-.champ{font-size:15px;color:#d6eadc}.champ strong{color:#fff;font-size:20px;font-family:"Barlow Condensed"}
+.champ{font-size:15px;color:#d6eadc}.champ strong{color:#fff;font-size:20px;font-family:var(--mono)}
 .rec{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .rec div{display:grid}.rec span{font-size:13px;color:#d6eadc}
 .score b.sm{font-size:22px}
@@ -60,7 +60,7 @@ header p{margin:8px 0 0;color:#d6eadc;max-width:60ch}
 main .wrap{padding-block:20px 40px}
 .day{margin-top:26px}
 .day h2{font-size:26px;display:flex;gap:10px;align-items:baseline;border-bottom:3px solid var(--ink);padding-bottom:6px}
-.day h2 small{font:500 14px Barlow;color:var(--mute)}
+.day h2 small{font:500 14px "IBM Plex Sans";color:var(--mute)}
 .grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,350px),1fr));margin-top:14px}
 .g{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:10px;align-content:start}
 .g.cfp{border-color:var(--turf);box-shadow:inset 0 4px 0 var(--turf)}
@@ -76,7 +76,7 @@ main .wrap{padding-block:20px 40px}
 .t[aria-pressed=true]{background:var(--pick);border-color:var(--pick);color:var(--pickink)}
 .t[aria-pressed=true]::after{content:"✓";font-weight:700}
 .t:disabled{cursor:default;color:var(--mute);font-style:italic;font-weight:500;border-style:dashed}
-.t .ln{font:500 14px Barlow;opacity:.85;margin-left:auto}
+.t .ln{font:500 14px "IBM Plex Sans";opacity:.85;margin-left:auto}
 .line{font-size:14px;display:flex;flex-wrap:wrap;gap:4px 14px}
 .line b{font-weight:600}
 .oo{font-size:14px;border-top:1px solid var(--line);padding-top:10px;color:var(--mute)}
@@ -90,22 +90,22 @@ main .wrap{padding-block:20px 40px}
 .g.done{opacity:.97}
 .bk{display:grid;grid-template-columns:repeat(4,minmax(210px,1fr));gap:14px;margin-top:14px;padding-bottom:8px}
 .col{display:flex;flex-direction:column;gap:8px}
-.col h3{font-size:20px;display:grid}.col h3 small{font:500 13px Barlow;color:var(--mute)}
+.col h3{font-size:20px;display:grid}.col h3 small{font:500 13px "IBM Plex Sans";color:var(--mute)}
 .ms{flex:1;display:flex;flex-direction:column;justify-content:space-around;gap:14px}
 .m{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--turf);border-radius:10px;padding:8px;display:grid;gap:6px}
 .mh{font-size:13px;font-weight:600;color:var(--mute)}.mh .mk{display:block;font-weight:500}
 .m .t{min-height:44px;font-size:15px;padding:6px 10px}
 .mr{font-size:13px;font-weight:600}
-.champbox{border-left-color:var(--acc);font:700 26px "Barlow Condensed";text-align:center;padding:22px 8px}
+.champbox{border-left-color:var(--acc);font:700 26px var(--mono);text-align:center;padding:22px 8px}
 .bkhint{font-size:14px;color:var(--mute);margin:6px 0 0}
 .ownonly{display:none!important}body.edit .ownonly{display:revert!important}
 div.t{cursor:default}.t.tbd{color:var(--mute);font-style:italic;font-weight:500;border-style:dashed}
 .stand{box-shadow:0 0 0 1px var(--line);width:100%;border-collapse:collapse;margin-top:14px;font-size:16px;background:var(--card);border-radius:12px;overflow:hidden}
 .stand th{text-align:left;font-size:13px;color:var(--mute);padding:10px 12px;border-bottom:2px solid var(--ink)}
 .stand td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
-.stand td:first-child{font:700 22px "Barlow Condensed";width:3em}
-.stand .num{text-align:right;white-space:nowrap}.stand td.num{font:700 22px "Barlow Condensed"}
-.medal{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:50%;color:var(--card);font:700 21px/1 "Barlow Condensed";text-shadow:0 1px 1px rgba(0,0,0,.35);box-shadow:inset 0 -3px 0 rgba(0,0,0,.18),0 1px 2px rgba(0,0,0,.2)}
+.stand td:first-child{font:700 22px var(--mono);width:3em}
+.stand .num{text-align:right;white-space:nowrap}.stand td.num{font:700 22px var(--mono)}
+.medal{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:50%;color:var(--card);font:700 21px/1 var(--mono);text-shadow:0 1px 1px rgba(0,0,0,.35);box-shadow:inset 0 -3px 0 rgba(0,0,0,.18),0 1px 2px rgba(0,0,0,.2)}
 .medal.tie{width:auto;min-width:36px;padding:0 9px;border-radius:18px}
 .stand td:first-child{white-space:nowrap}
 .md1{background:radial-gradient(circle at 35% 30%,#ffe79a,#e2b007 55%,#b8860b)}
@@ -114,11 +114,11 @@ div.t{cursor:default}.t.tbd{color:var(--mute);font-style:italic;font-weight:500;
 .stand summary{cursor:pointer;font-weight:600;min-height:28px}
 .pl{list-style:none;margin:8px 0 0;padding:0;font-size:14px;columns:2 220px}
 .pl li{break-inside:avoid;padding:2px 0}.pl .w{color:#1f9d55}.pl .l{color:#c0392b}.pl .u{color:var(--mute)}
-.pn{font:600 18px Barlow;color:var(--ink);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px;display:inline-block;min-height:28px}
+.pn{font:600 18px "IBM Plex Sans";color:var(--ink);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px;display:inline-block;min-height:28px}
 .pn:hover{text-decoration-color:var(--acc)}
 .back{display:inline-flex;align-items:center;min-height:44px;font-weight:600;color:var(--ink)}
 .psum{display:flex;flex-wrap:wrap;gap:8px 28px;margin-top:12px;font-size:15px;color:var(--mute)}
-.psum b{display:block;font:700 30px "Barlow Condensed";color:var(--ink);line-height:1}
+.psum b{display:block;font:700 30px var(--mono);color:var(--ink);line-height:1}
 .pks{display:grid;gap:6px;margin-top:14px}
 .pk{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.5fr) minmax(0,1.2fr) 5.5em;gap:2px 14px;align-items:center;padding:10px 14px;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--line);border-radius:8px;font-size:15px}
 .pk .gn{font-weight:600}.pk .gn small,.pk .mu{display:block;font-weight:400;color:var(--mute);font-size:13px}
@@ -139,7 +139,7 @@ div.t{cursor:default}.t.tbd{color:var(--mute);font-style:italic;font-weight:500;
 .nm{display:grid;gap:6px;font-weight:600;margin-top:14px;max-width:420px}.nm input{font:inherit;min-height:44px;padding:0 12px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
 .t.locked{cursor:default;color:var(--mute);border-style:dashed}.t.locked[aria-pressed=true]{background:transparent;color:var(--ink);border:2px solid var(--ink)}
 .subbar{position:sticky;bottom:0;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:24px;padding:12px 16px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 -4px 16px rgba(0,0,0,.12)}
-.subbar b{font:700 22px "Barlow Condensed"}.act{min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:15px}
+.subbar b{font:700 22px var(--mono)}.act{min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:15px}
 .subwarn{color:#c0392b;font-weight:600;margin-top:12px}.subdone{margin-top:18px;background:var(--card);border:1px solid var(--line);border-left:6px solid #1f9d55;border-radius:12px;padding:16px;display:grid;gap:10px}
 .subdone h3{font-size:24px}.subdone p{margin:0}.subbtns{display:flex;flex-wrap:wrap;gap:8px}.subdone textarea{width:100%;font:14px/1.4 ui-monospace,monospace;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:10px}
 .note{font-size:13px;color:var(--mute);margin-top:30px;max-width:80ch}
@@ -398,5 +398,47 @@ document.getElementById("reset")?.addEventListener("click",function(){if(this.da
 render();
 }
 </script>
+<style id="tech">
+/* ---- Technical theme: square corners, monospace, black / white / red ---- */
+:root{--red:light-dark(#b8890a,#e8b923);--nv:light-dark(#0b1f3a,#3e6aa8);--bg:light-dark(#ffffff,#000000);--card:light-dark(#ffffff,#0a0a0a);--ink:light-dark(#000000,#ffffff);--mute:light-dark(#555555,#9a9a9a);--line:light-dark(#d0d0d0,#2a2a2a);--turf:var(--nv);--acc:var(--red);--pick:var(--ink);--pickink:var(--bg);--navy:#0b1f3a;--gold:#e8b923;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace}
+*:not(.medal){border-radius:0!important}
+body{font-family:"IBM Plex Sans",system-ui,sans-serif;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:32px 32px;background-attachment:fixed}
+main .wrap{background:var(--bg);border-left:1px solid var(--line);border-right:1px solid var(--line);min-height:100vh}
+h1,h2,h3,.stand th,.stand td,.medal,.lnk,.act,.tag,.mh,.meta,.psum,.pk .st,.subbar,.key,.ppts,.back,.pn{font-family:var(--mono)!important}
+h2,h3,.stand th,.lnk,.act,.tag,.back,.key{text-transform:uppercase;letter-spacing:.04em}
+header{background:#0b1f3a!important;background-image:none!important;border-bottom:4px solid #e8b923!important}
+header .wrap{padding-block:22px 18px}
+header h1{color:#e8b923!important;font-size:clamp(26px,4.4vw,44px)!important;font-weight:800;letter-spacing:-.01em;text-transform:uppercase}
+header h1::before{content:"";display:inline-block;width:.55em;height:.55em;background:#fff;margin-right:.35em;vertical-align:.08em}
+.day h2{font-size:20px;font-weight:800;border-bottom:2px solid var(--ink)}.day h2 small{font:500 12px var(--mono);text-transform:none;letter-spacing:0}
+.stand{border:1px solid var(--ink);box-shadow:none!important;font-size:15px}
+.stand th{font-size:11px;font-weight:700;color:var(--mute);background:light-dark(#f2f2f2,#111);border-bottom:1px solid var(--ink)!important}
+.stand td{border-bottom:1px solid var(--line)}.stand td:first-child,.stand td.num{font:700 18px var(--mono)!important}
+.stand tbody tr:hover{background:light-dark(#fafafa,#0f0f0f)}
+.pn{font-weight:600;font-size:16px;text-decoration:none;border-bottom:1px dashed var(--mute)}.pn:hover{color:var(--red);border-bottom-color:var(--red)}
+.medal{width:32px;height:32px;font-size:15px!important;text-shadow:none}.medal.tie{border-radius:16px!important;padding:0 7px}
+.lnk{background:#e8b923!important;color:#0b1f3a!important;font-size:13px;font-weight:700;border:1px solid #e8b923}
+.act{border:1px solid var(--ink)!important;background:transparent!important;color:var(--ink)!important;font-size:13px;font-weight:700}
+.act.hot{background:#e8b923!important;border-color:#e8b923!important;color:#0b1f3a!important}
+.lnk:hover,.act:hover{outline:2px solid var(--ink);outline-offset:2px}
+.ppts{border:1px solid var(--line);padding:12px 14px;max-width:420px}.ppts h3{font-size:13px}.ppts li{font-size:14px}.ppts b{color:var(--red)}
+.m,.g{border:1px solid var(--ink)!important;border-left-width:1px!important;box-shadow:none!important}
+.g.cfp,.m{border-top:3px solid var(--nv)!important}.g.hbcu{border-top:3px solid var(--ink)!important}
+.tag{background:var(--nv)!important;font-size:10px}
+.mh{font-size:11px}.mh .mk{color:var(--mute)}
+.t{border:1px solid var(--line)!important;font-weight:600}
+.pv .t[aria-pressed=true]:not(.ok):not(.bad){border:2px solid var(--red)!important;background:light-dark(#fffaeb,#1a1503)!important}
+.t.real:not(.ok):not(.bad){border:1px dashed var(--ink)!important;color:var(--ink)}
+.res{background:light-dark(#f2f2f2,#111);font-family:var(--mono);font-size:12px}
+.pk{border:1px solid var(--line)!important;border-left-width:4px!important;font-size:14px}
+.psum b{font:800 26px var(--mono)!important}
+.subbar{border:1px solid var(--ink);box-shadow:none}.subbar b{font:800 20px var(--mono)}
+.nm input{border:1px solid var(--ink)!important;font-family:var(--mono)}
+.subdone{border:1px solid var(--ink)!important;border-left:4px solid #1f9d55!important}
+@media(max-width:560px){.stand{font-size:13px}.stand th,.stand td{padding:8px 6px}.stand th{font-size:10px;letter-spacing:0}
+.stand td:first-child,.stand td.num{font-size:15px!important}.stand td:first-child{width:auto}.pn{font-size:14px}
+.medal{width:28px;height:28px;font-size:12px!important}.medal.tie{padding:0 5px}.stand .meta{font-size:11px}
+header h1{font-size:24px!important}.lnk,.act{font-size:12px;padding:0 12px}}
+</style>
 </body>
 </html>
