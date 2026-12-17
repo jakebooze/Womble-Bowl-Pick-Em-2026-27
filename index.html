@@ -88,7 +88,7 @@ main .wrap{padding-block:20px 40px}
 .t.real:not(.ok):not(.bad){border-color:#1f9d55;border-style:solid;color:var(--ink);font-style:normal}
 .res{font-size:14px;font-weight:600;padding:6px 10px;border-radius:8px;background:light-dark(#eef4ef,#1c2b22)}
 .g.done{opacity:.97}
-.bk{display:grid;grid-template-columns:repeat(5,minmax(210px,1fr));gap:14px;margin-top:14px;padding-bottom:8px}
+.bk{display:grid;grid-template-columns:repeat(4,minmax(210px,1fr));gap:14px;margin-top:14px;padding-bottom:8px}
 .col{display:flex;flex-direction:column;gap:8px}
 .col h3{font-size:20px;display:grid}.col h3 small{font:500 13px Barlow;color:var(--mute)}
 .ms{flex:1;display:flex;flex-direction:column;justify-content:space-around;gap:14px}
@@ -129,7 +129,7 @@ div.t{cursor:default}.t.tbd{color:var(--mute);font-style:italic;font-weight:500;
 .pv .t[aria-pressed=true]:not(.ok):not(.bad){background:transparent;color:var(--ink);border:2px solid var(--ink)}
 .pv .t[aria-pressed=true]:not(.ok):not(.bad)::after{content:"Pick";font-size:13px}
 .pv .t.real:not(.ok):not(.bad){border-color:var(--line);border-style:dashed;color:var(--mute)}
-.tro{margin-left:auto;font-size:18px;line-height:1;text-decoration:none;display:inline-block}.t .tro+*{margin-left:8px}.tro.big{display:block;margin:0 auto 6px;font-size:40px}
+.tro{margin-left:6px;margin-right:auto;font-size:18px;line-height:1;text-decoration:none;display:inline-block}.t .tro+*{margin-left:8px}.tro.big{display:block;margin:0 auto 6px;font-size:40px}
 .champbox.ok{border-left-color:#1f9d55;color:#1f9d55}.champbox.bad{border-left-color:#c0392b;color:#c0392b;text-decoration:line-through}
 .key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mute);margin-top:6px}.key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
@@ -241,8 +241,7 @@ function bracket(title="Playoff bracket",sub="Tap a team to send it to the next 
   const box=id=>{const g=byId[id],h=id.startsWith("r1")?"First round":id.startsWith("s")?g.tag+" · Semifinal":id==="nc"?"National Championship":g.bowl;
     return `<div class="m"><div class="mh">${esc(h)}<span class="mk">${esc(kickStr(g))}</span><span class="mk">${esc(g.loc)}</span></div>${btn(g,"a")}${btn(g,"b")}${R[id]?`<div class="mr">Final: ${esc(R[id].score||R[id].winner)}</div>`:""}</div>`};
   return `<section class="day"><h2>${esc(title)} <small>${esc(sub)}</small></h2><p class="bkhint">Seeds 1–4 have byes and start in the quarterfinals. On a phone, scroll sideways.</p>
-  <div class="bk scroll">${COLS.map(([h,d,ids])=>`<div class="col"><h3>${h}<small>${d}</small></h3><div class="ms">${ids.map(box).join("")}</div></div>`).join("")}
-  <div class="col"><h3>Champion<small>${esc(who)}</small></h3><div class="ms"><div class="m champbox ${R.nc&&P.nc?(R.nc.winner===P.nc?"ok":"bad"):""}">${P.nc?`<span class="tro big" aria-hidden="true">🏆</span>${esc(P.nc)}`:"?"}</div></div></div></div></section>`}
+  <div class="bk scroll">${COLS.map(([h,d,ids])=>`<div class="col"><h3>${h}<small>${d}</small></h3><div class="ms">${ids.map(box).join("")}</div></div>`).join("")}</div></section>`}
 function kick(g){const m=String(g.t).match(/^(noon|(\d{1,2})(?::(\d{2}))?\s*([ap])\.?m\.?)\s*ET/i);if(!m)return null;
   let h=m[1].toLowerCase()==="noon"?12:+m[2]%12+(m[4].toLowerCase()==="p"?12:0),mi=m[3]?+m[3]:0;
   const [y,mo,da]=g.d.split("-").map(Number);return new Date(Date.UTC(y,mo-1,da,h+5,mi))}
