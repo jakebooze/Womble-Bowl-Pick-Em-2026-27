@@ -371,7 +371,7 @@ function todayBar(){const {gs,lbl}=todaySet();if(!gs.length)return "";
     const stat=st==="in"?`<span class="livedot" aria-hidden="true"></span>${esc(L.detail)}`:st==="post"?"Final":(k?k.toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit",timeZoneName:"short"}):esc(g.t))+(g.tv?" · "+esc(g.tv):"");
     return `<button type="button" class="tg st-${st}${OPEN===g.id?" open":""}" data-tg="${g.id}" aria-expanded="${OPEN===g.id}"><div class="tgh">${logo(g)}<b>${esc(g.bowl==="CFP Semifinal"?g.tag:g.bowl)}</b></div>${side("a")}${side("b")}<div class="tgs">${stat}</div></button>`}).join("");
   const og=gs.find(g=>g.id===OPEN);
-  return `<h2>${lbl} <small>${gs.length} game${gs.length>1?"s":""} · tap a game to see who picked who</small></h2><div class="tgrow">${tiles}</div>${og?whoPicked(og):""}`}
+  return `<h2>${lbl} <small>${gs.length} game${gs.length>1?"s":""}</small></h2><div class="tgrow">${tiles}</div>${og?whoPicked(og):""}`}
 function whoPicked(g){const r=R[g.id],ps=people();
   const col=s=>{const nm=realTeam(g,s);if(!nm)return "";const who=ps.filter(e=>e.p[g.id]===nm).map(e=>e.name).sort((a,b)=>a.localeCompare(b));
     const res=r?(r.winner===nm?" win":" lose"):"";
