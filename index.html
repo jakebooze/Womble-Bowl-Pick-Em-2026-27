@@ -260,7 +260,7 @@ function standings(){
   const tr=rows.map((e,i)=>{const rk=e.rk,last=i===rows.length-1&&rows.length>1;
     const li=G.map(g=>{const x=e.p[g.id];if(!x)return "";const r=R[g.id];const m=r?(x===r.winner?'<b class="w">✓</b>':'<b class="l">✗</b>'):'<b class="u">•</b>';return `<li>${m} ${esc(g.bowl)}: ${esc(x)}</li>`}).join("");
     return `<tr><td>${last?`<span class="plunger" role="img" aria-label="Last place">🪠</span>`:rk<=3&&e.w+e.l?`<span class="medal md${rk}${e.tied?" tie":""}" aria-label="${e.tied?"Tied for ":""}${["1st","2nd","3rd"][rk-1]} place">${e.rl}</span>`:e.rl}</td><td><a class="pn" href="#player/${encodeURIComponent(e.name)}">${esc(e.name)}</a></td><td class="num">${e.pt}<small class="meta"> / ${pos}</small></td><td class="num">${e.wr<0?"–":Math.round(e.wr*100)+"%"}<br><small class="meta">${e.w}–${e.l}</small></td></tr>`}).join("");
-  return `<section class="day"><h2>Leaderboard <small>${rows.length} ${rows.length>1?"players":"player"} · tap a name to see their picks and bracket</small></h2>
+  return `<section class="day today" id="today" aria-live="polite">${todayBar()}</section><section class="day"><h2>Leaderboard <small>${rows.length} ${rows.length>1?"players":"player"} · tap a name to see their picks and bracket</small></h2>
   <div class="lbtns"><a class="lnk" href="#picks">Make your picks →</a><button class="act" id="copylb">Copy Leaderboard</button></div>
   <div class="scroll"><table class="stand"><thead><tr><th>#</th><th>Name</th><th class="num">Points</th><th class="num">Win rate</th></tr></thead><tbody>${tr}</tbody></table></div>
   <div class="ppts"><h3>Points Per Correct Pick:</h3><ul><li><b>+1:</b> Correct Bowl Pick</li><li><b>+2:</b> Correct First Round Pick</li><li><b>+3:</b> Correct Quarterfinal Pick</li><li><b>+4:</b> Correct Semifinal Pick</li><li><b>+5:</b> Correct National Champion</li></ul></div><p class="bkhint">${SKIP.length?` ${SKIP.length} pick${SKIP.length>1?"s in the sheet didn't match a game or team and weren't":" in the sheet didn't match a game or team and wasn't"} counted.`:""}</p></section>`}
@@ -275,6 +275,7 @@ const norm=x=>String(x).toLowerCase().replace(/\(\d+\)/g,"").replace(/&/g,"and")
 const colName=g=>{const n=G.filter(x=>x.bowl===g.bowl).length;if(n===1)return g.bowl;
   const a=typeof g.a==="string"?g.a:label(g.a.w),b=typeof g.b==="string"?g.b:label(g.b.w);return `${g.bowl} (${a} vs ${b})`.replace(/\(\d+\) /g,"")};
 const BL=new Set("af ala armynavy az bham boca cac celeb cit cure fcc fen fr frb gasp gat haw hol ind lib lv mayo mc mil myr nm no pin poin pop pot pr rq sj sun tx v68 vet".split(" "));
+const logo=g=>g.k==="cfp"?`<span class="cfpl" role="img" aria-label="College Football Playoff"></span>`:BL.has(g.id)?`<picture>${g.id==="fr"?`<source media="(prefers-color-scheme: dark)" srcset="img/bowls/fr-dark.png">`:""}<img class="bl" src="img/bowls/${g.id}.png" alt="" loading="lazy"></picture>`:"";
 const CFPT=[...new Set(G.filter(g=>g.k==="cfp").flatMap(g=>[g.a,g.b]).filter(x=>typeof x==="string"))];
 function teamsFor(g){if(g.k==="cfp"&&!(typeof g.a==="string"&&typeof g.b==="string"))return CFPT;return [g.a,g.b]}
 function matchTeam(g,v){const n=norm(v);if(!n)return null;const ts=teamsFor(g);return ts.find(t=>norm(t)===n)||ts.find(t=>norm(t).startsWith(n)||n.startsWith(norm(t)))||null}
@@ -317,7 +318,7 @@ function personView(){
   const rows=G.map(g=>{const saved=P;P=e.p;const a=team(g,"a")||"TBD",b=team(g,"b")||"TBD";P=saved;
     const x=e.p[g.id],r=R[g.id],cls=x&&r?(x===r.winner?"w":"l"):"";
     const st=!x?"No pick":r?(x===r.winner?`✓ +${PV(g.id)}`:"✗ 0"):`${ptl(g.id)}`;
-    return `<div class="pk ${cls}"><div class="gn">${g.k==="cfp"?`<span class="cfpl" role="img" aria-label="College Football Playoff"></span>`:BL.has(g.id)?`<picture>${g.id==="fr"?`<source media="(prefers-color-scheme: dark)" srcset="img/bowls/fr-dark.png">`:""}<img class="bl" src="img/bowls/${g.id}.png" alt="" loading="lazy"></picture>`:""}${esc(g.k==="cfp"&&g.tag&&g.bowl==="CFP Semifinal"?g.tag+" (Semifinal)":g.bowl)}<small>${esc(g.k==="cfp"?kickStr(g)+" · "+stadium(g):fmtShort(g.d))}</small></div><div class="mu">${esc(a)} vs. ${esc(b)}${r?`<br>Final: ${esc(r.score||r.winner)}`:""}</div><div class="pc">${esc(x||"–")}</div><div class="st">${esc(st)}</div></div>`}).join("");
+    return `<div class="pk ${cls}"><div class="gn">${logo(g)}${esc(g.k==="cfp"&&g.tag&&g.bowl==="CFP Semifinal"?g.tag+" (Semifinal)":g.bowl)}<small>${esc(g.k==="cfp"?kickStr(g)+" · "+stadium(g):fmtShort(g.d))}</small></div><div class="mu">${esc(a)} vs. ${esc(b)}${r?`<br>Final: ${esc(r.score||r.winner)}`:""}</div><div class="pc">${esc(x||"–")}</div><div class="st">${esc(st)}</div></div>`}).join("");
   const saved=P;P=e.p;const bk=bracket(`${e.name}'s bracket`,"Their playoff picks, round by round",`${e.name}'s pick`);P=saved;
   return `<div class="pv"><section class="day"><a class="back" href="#">← Leaderboard</a><h2>${esc(e.name)} <small>Rank ${rank} of ${all.length}</small></h2>
   <div class="psum"><div><b>${sc.pt}<small class="meta"> / ${pos}</small></b>Points</div><div><b>${sc.w+sc.l?Math.round(sc.w/(sc.w+sc.l)*100)+"%":"–"}</b>Win rate</div><div><b>${sc.w}–${sc.l}</b>Record</div><div><b>${e.p.nc?"🏆 "+esc(e.p.nc):"–"}</b>Champion pick</div></div>
@@ -346,6 +347,50 @@ function picksView(){
   ${days.map(d=>{const gs=G.filter(g=>g.d===d&&!R[g.id]);return `<section class="day"><h2>${dfmt(d)} <small>${gs.length} game${gs.length>1?"s":""}</small></h2><div class="grid">${gs.map(card).join("")}</div></section>`}).join("")}
   <div class="subbar"><span><b>${done}</b> of ${open.length} open games picked</span><button class="act hot" id="submitp">Submit picks</button></div>
   <div id="subout"></div>`}
+// ---- Today's games bar: live scores from ESPN's public scoreboard, refreshed every minute ----
+let LIVE={},liveT=null;
+const etDay=t=>new Date(t).toLocaleDateString("en-CA",{timeZone:"America/New_York"});
+const realTeam=(g,s)=>{const v=g[s];return typeof v==="string"?v:(R[v.w]&&R[v.w].winner)||null};
+const ALIAS={appstate:"appalachianstate",ulm:"louisianamonroe",utsa:"utsa",olemiss:"olemiss"};
+const nk=x=>{const n=norm(x);return ALIAS[n]||n};
+const tName=x=>String(x).replace(/^\(\d+\)\s*/,"");
+function todaySet(){const today=etDay(Date.now());
+  let gs=G.filter(g=>g.d===today||(LIVE[g.id]&&LIVE[g.id].state==="in")),lbl="Today's games",day=today;
+  if(!gs.length){day=G.map(g=>g.d).filter(d=>d>today).sort()[0];if(day){gs=G.filter(g=>g.d===day);lbl="Next up · "+dfmt(day)}}
+  return {gs:gs.sort((a,b)=>(kick(a)||0)-(kick(b)||0)),lbl,days:[...new Set(gs.map(g=>g.d))]}}
+function todayBar(){const {gs,lbl}=todaySet();if(!gs.length)return "";
+  const tiles=gs.map(g=>{const L=LIVE[g.id],r=R[g.id];
+    const st=L?L.state:r?"post":"pre";
+    const side=s=>{const nm=realTeam(g,s)||(L&&L.names[s])||"TBD";
+      const sc=L&&L.state!=="pre"?L.sc[s]:r&&r.pts?r.pts[nm]:"";
+      const n=realTeam(g,s)?people().filter(e=>e.p[g.id]===nm).length:0;
+      const win=st==="post"&&(r?r.winner===nm:L&&L.win===s);
+      const lose=st==="post"&&!win&&(r||L&&L.win);
+      return `<div class="tgt${win?" win":lose?" lose":""}"><span>${esc(tName(nm))}${n?`<small>${n} pick${n>1?"s":""}</small>`:""}</span><b>${sc??""}</b></div>`};
+    const k=kick(g);
+    const stat=st==="in"?`<span class="livedot" aria-hidden="true"></span>${esc(L.detail)}`:st==="post"?"Final":(k?k.toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit",timeZoneName:"short"}):esc(g.t))+(g.tv?" · "+esc(g.tv):"");
+    return `<div class="tg st-${st}"><div class="tgh">${logo(g)}<b>${esc(g.bowl==="CFP Semifinal"?g.tag:g.bowl)}</b></div>${side("a")}${side("b")}<div class="tgs">${stat}</div></div>`}).join("");
+  return `<h2>${lbl} <small>${gs.length} game${gs.length>1?"s":""}</small></h2><div class="tgrow">${tiles}</div>`}
+async function pollLive(){clearTimeout(liveT);
+  const {gs,days}=todaySet();
+  if(gs.length&&document.visibilityState!=="hidden"){
+    for(const d of days){try{
+      const j=await (await fetch(`https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?dates=${d.replace(/-/g,"")}`,{cache:"no-store"})).json();
+      for(const ev of j.events||[]){const c=ev.competitions&&ev.competitions[0];if(!c)continue;const t=new Date(ev.date).getTime();
+        const cs=c.competitors.map(x=>({keys:[x.team.location,x.team.displayName,x.team.shortDisplayName,x.team.name].filter(Boolean).map(nk),name:x.team.location||x.team.displayName,score:x.score,winner:x.winner}));
+        const g=gs.find(g=>{const k=kick(g);if(!k||Math.abs(k-t)>3*36e5)return false;const ts=["a","b"].map(s=>realTeam(g,s)).filter(Boolean);
+          return ts.length?ts.some(n=>cs.some(c=>c.keys.includes(nk(n)))):true});
+        if(!g)continue;
+        const L={state:ev.status.type.state,detail:ev.status.type.shortDetail||"",sc:{},names:{}};let left=[...cs];
+        for(const s of ["a","b"]){const n=realTeam(g,s);let i=n?left.findIndex(c=>c.keys.includes(nk(n))):-1;if(i<0&&!n)i=left.findIndex(c=>!["a","b"].some(z=>realTeam(g,z)&&c.keys.includes(nk(realTeam(g,z)))));if(i<0)continue;
+          const c=left.splice(i,1)[0];L.sc[s]=c.score;L.names[s]=c.name==="TBD"?"TBD":c.name;if(c.winner)L.win=s}
+        LIVE[g.id]=L}
+    }catch(e){}}
+    const el=document.getElementById("today");if(el)el.innerHTML=todayBar()}
+  const live=gs.some(g=>{const k=kick(g),L=LIVE[g.id];return L?L.state==="in"||(L.state==="pre"&&k&&k-Date.now()<15*6e4):k&&Date.now()>k-15*6e4&&!R[g.id]});
+  liveT=setTimeout(pollLive,live?60e3:5*60e3)}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")pollLive()});
+setTimeout(pollLive,0);
 function render(){
   clean();
   if(filt==="bracket"){document.getElementById("list").innerHTML=bracket();stats();return}
@@ -399,6 +444,21 @@ document.getElementById("reset")?.addEventListener("click",function(){if(this.da
 render();
 }
 </script>
+<style>
+.today h2{display:flex;gap:10px;align-items:baseline;margin:0 0 10px}
+.tgrow{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(220px,1fr);gap:10px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x proximity}
+.tg{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--turf);padding:10px 12px;scroll-snap-align:start;display:grid;gap:4px;align-content:start}
+.tg.st-in{border-top-color:#d22}
+.tgh{display:flex;align-items:center;font-size:14px;margin-bottom:2px}.tgh b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tgt{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-weight:600}
+.tgt small{font-weight:400;color:var(--mute);font-size:12px;margin-left:6px}
+.tgt b{font-variant-numeric:tabular-nums;font-size:18px}
+.tgt.lose{color:var(--mute)}.tgt.win b{color:var(--acc)}
+.tgs{font-size:12px;color:var(--mute);margin-top:2px;display:flex;align-items:center;gap:6px;text-transform:uppercase;letter-spacing:.04em}
+.st-in .tgs{color:#d22;font-weight:700}
+.livedot{width:8px;height:8px;border-radius:50%;background:#d22;animation:pulse 1.4s infinite}
+@keyframes pulse{50%{opacity:.25}}@media (prefers-reduced-motion:reduce){.livedot{animation:none}}
+</style>
 <style id="tech">
 /* ---- Technical theme: square corners, monospace, black / white / red ---- */
 :root{--red:light-dark(#b8890a,#e8b923);--nv:light-dark(#0b1f3a,#3e6aa8);--bg:light-dark(#ffffff,#000000);--card:light-dark(#ffffff,#0a0a0a);--ink:light-dark(#000000,#ffffff);--mute:light-dark(#555555,#9a9a9a);--line:light-dark(#d0d0d0,#2a2a2a);--turf:var(--nv);--acc:var(--red);--pick:var(--ink);--pickink:var(--bg);--navy:#0b1f3a;--gold:#e8b923;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace}
