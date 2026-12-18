@@ -377,7 +377,7 @@ function whoPicked(g){const r=R[g.id],ps=people();
     const res=r?(r.winner===nm?" win":" lose"):"";
     return `<div class="wcol${res}"><h3>${esc(tName(nm))} <small>${who.length}</small></h3>${who.length?`<ul>${who.map(n=>`<li><a href="#player/${encodeURIComponent(n)}">${esc(n)}</a></li>`).join("")}</ul>`:`<p class="meta">Nobody</p>`}</div>`};
   const none=ps.filter(e=>!e.p[g.id]).map(e=>e.name);
-  return `<div class="who"><div class="whoh"><b>${esc(g.bowl==="CFP Semifinal"?g.tag:g.bowl)}: who picked who</b><button type="button" class="act whox" data-tg="${g.id}">Close</button></div><div class="wcols">${col("a")}${col("b")}</div>${none.length?`<p class="meta">No pick: ${none.map(esc).join(", ")}</p>`:""}</div>`}
+  return `<div class="who"><div class="whoh"><b>${esc(g.bowl==="CFP Semifinal"?g.tag:g.bowl)}</b><button type="button" class="act whox" data-tg="${g.id}">Close</button></div><div class="wcols">${col("a")}${col("b")}</div>${none.length?`<p class="meta">No pick: ${none.map(esc).join(", ")}</p>`:""}</div>`}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-tg]");if(!b)return;OPEN=OPEN===b.dataset.tg?null:b.dataset.tg;const el=document.getElementById("today");if(el)el.innerHTML=todayBar()});
 async function pollLive(){clearTimeout(liveT);
   const {gs:tg}=todaySet(),now=Date.now();
