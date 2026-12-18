@@ -348,7 +348,7 @@ function picksView(){
   <div class="subbar"><span><b>${done}</b> of ${open.length} open games picked</span><button class="act hot" id="submitp">Submit picks</button></div>
   <div id="subout"></div>`}
 // ---- Today's games bar: live scores from ESPN's public scoreboard, refreshed every minute ----
-let LIVE={},liveT=null;
+let LIVE={},liveT=null,OPEN=null;
 const etDay=t=>new Date(t).toLocaleDateString("en-CA",{timeZone:"America/New_York"});
 const realTeam=(g,s)=>{const v=g[s];return typeof v==="string"?v:(R[v.w]&&R[v.w].winner)||null};
 const ALIAS={appstate:"appalachianstate",ulm:"louisianamonroe",utsa:"utsa",olemiss:"olemiss"};
@@ -369,10 +369,21 @@ function todayBar(){const {gs,lbl}=todaySet();if(!gs.length)return "";
       return `<div class="tgt${win?" win":lose?" lose":""}"><span>${esc(tName(nm))}${n?`<small>${n} pick${n>1?"s":""}</small>`:""}</span><b>${sc??""}</b></div>`};
     const k=kick(g);
     const stat=st==="in"?`<span class="livedot" aria-hidden="true"></span>${esc(L.detail)}`:st==="post"?"Final":(k?k.toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit",timeZoneName:"short"}):esc(g.t))+(g.tv?" · "+esc(g.tv):"");
-    return `<div class="tg st-${st}"><div class="tgh">${logo(g)}<b>${esc(g.bowl==="CFP Semifinal"?g.tag:g.bowl)}</b></div>${side("a")}${side("b")}<div class="tgs">${stat}</div></div>`}).join("");
-  return `<h2>${lbl} <small>${gs.length} game${gs.length>1?"s":""}</small></h2><div class="tgrow">${tiles}</div>`}
+    return `<button type="button" class="tg st-${st}${OPEN===g.id?" open":""}" data-tg="${g.id}" aria-expanded="${OPEN===g.id}"><div class="tgh">${logo(g)}<b>${esc(g.bowl==="CFP Semifinal"?g.tag:g.bowl)}</b></div>${side("a")}${side("b")}<div class="tgs">${stat}</div></button>`}).join("");
+  const og=gs.find(g=>g.id===OPEN);
+  return `<h2>${lbl} <small>${gs.length} game${gs.length>1?"s":""} · tap a game to see who picked who</small></h2><div class="tgrow">${tiles}</div>${og?whoPicked(og):""}`}
+function whoPicked(g){const r=R[g.id],ps=people();
+  const col=s=>{const nm=realTeam(g,s);if(!nm)return "";const who=ps.filter(e=>e.p[g.id]===nm).map(e=>e.name).sort((a,b)=>a.localeCompare(b));
+    const res=r?(r.winner===nm?" win":" lose"):"";
+    return `<div class="wcol${res}"><h3>${esc(tName(nm))} <small>${who.length}</small></h3>${who.length?`<ul>${who.map(n=>`<li><a href="#player/${encodeURIComponent(n)}">${esc(n)}</a></li>`).join("")}</ul>`:`<p class="meta">Nobody</p>`}</div>`};
+  const none=ps.filter(e=>!e.p[g.id]).map(e=>e.name);
+  return `<div class="who"><div class="whoh"><b>${esc(g.bowl==="CFP Semifinal"?g.tag:g.bowl)}: who picked who</b><button type="button" class="act whox" data-tg="${g.id}">Close</button></div><div class="wcols">${col("a")}${col("b")}</div>${none.length?`<p class="meta">No pick: ${none.map(esc).join(", ")}</p>`:""}</div>`}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-tg]");if(!b)return;OPEN=OPEN===b.dataset.tg?null:b.dataset.tg;const el=document.getElementById("today");if(el)el.innerHTML=todayBar()});
 async function pollLive(){clearTimeout(liveT);
-  const {gs,days}=todaySet();
+  const {gs:tg}=todaySet(),now=Date.now();
+  // also look up games that kicked off in the last 36 hours and have no result yet
+  const gs=[...new Set([...tg,...G.filter(g=>{const k=kick(g);return k&&k<now&&now-k<36*36e5&&!R[g.id]})])],days=[...new Set(gs.map(g=>g.d))];
+  let changed=false;
   if(gs.length&&document.visibilityState!=="hidden"){
     for(const d of days){try{
       const j=await (await fetch(`https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?dates=${d.replace(/-/g,"")}`,{cache:"no-store"})).json();
@@ -384,9 +395,14 @@ async function pollLive(){clearTimeout(liveT);
         const L={state:ev.status.type.state,detail:ev.status.type.shortDetail||"",sc:{},names:{}};let left=[...cs];
         for(const s of ["a","b"]){const n=realTeam(g,s);let i=n?left.findIndex(c=>c.keys.includes(nk(n))):-1;if(i<0&&!n)i=left.findIndex(c=>!["a","b"].some(z=>realTeam(g,z)&&c.keys.includes(nk(realTeam(g,z)))));if(i<0)continue;
           const c=left.splice(i,1)[0];L.sc[s]=c.score;L.names[s]=c.name==="TBD"?"TBD":c.name;if(c.winner)L.win=s}
-        LIVE[g.id]=L}
+        LIVE[g.id]=L;
+        // count a finished game right away from ESPN's final score
+        const A=realTeam(g,"a"),B=realTeam(g,"b");
+        if(L.state==="post"&&!R[g.id]&&A&&B&&L.sc.a!=null&&L.sc.b!=null){const sa=+L.sc.a,sb=+L.sc.b;const ws=L.win||(sa>sb?"a":sb>sa?"b":null);
+          if(ws){const W=ws==="a"?A:B,Lo=ws==="a"?B:A;R[g.id]={at:new Date(ev.date).toISOString(),pts:{[A]:sa,[B]:sb},score:`${tName(W)} ${Math.max(sa,sb)}, ${tName(Lo)} ${Math.min(sa,sb)}`,winner:W,src:"espn"};changed=true}}}
     }catch(e){}}
-    const el=document.getElementById("today");if(el)el.innerHTML=todayBar()}
+    if(changed&&(filt==="stand"||filt==="person"))render();
+    else{const el=document.getElementById("today");if(el)el.innerHTML=todayBar()}}
   const live=gs.some(g=>{const k=kick(g),L=LIVE[g.id];return L?L.state==="in"||(L.state==="pre"&&k&&k-Date.now()<15*6e4):k&&Date.now()>k-15*6e4&&!R[g.id]});
   liveT=setTimeout(pollLive,live?60e3:5*60e3)}
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")pollLive()});
@@ -449,6 +465,13 @@ render();
 .tgrow{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(220px,1fr);gap:10px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x proximity}
 .tg{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--turf);padding:10px 12px;scroll-snap-align:start;display:grid;gap:4px;align-content:start}
 .tg.st-in{border-top-color:#d22}
+button.tg{font:inherit;color:inherit;text-align:left;cursor:pointer;width:100%}button.tg:hover,button.tg.open{border-color:var(--acc);outline:1px solid var(--acc)}
+.who{margin-top:10px;border:1px solid var(--line);border-top:3px solid var(--acc);background:var(--card);padding:12px 14px}
+.whoh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}.whox{min-height:34px}
+.wcols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.wcol h3{font-size:16px;margin:0 0 6px;display:flex;gap:8px;align-items:baseline}.wcol h3 small{color:var(--mute);font-size:13px}
+.wcol ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}.wcol a{color:var(--ink)}
+.wcol.win h3{color:var(--acc)}.wcol.win h3::after{content:"✓"}.wcol.lose{opacity:.6}
 .tgh{display:flex;align-items:center;font-size:14px;margin-bottom:2px}.tgh b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tgt{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-weight:600}
 .tgt small{font-weight:400;color:var(--mute);font-size:12px;margin-left:6px}
