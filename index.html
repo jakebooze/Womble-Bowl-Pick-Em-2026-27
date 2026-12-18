@@ -39,9 +39,9 @@ header p{margin:8px 0 0;color:#d6eadc;max-width:60ch}
 @media(max-width:760px){header .wrap{grid-template-columns:minmax(0,1fr)}}
 </style>
 <header><div class="wrap">
-  <div>
+  <div class="htop"><svg class="hbk hbk-l" viewBox="0 0 98 72" aria-hidden="true" focusable="false"><path d="M1 6H24V16H1M24 11H48M24 26H48M48 11V26M48 18.5H72M24 46H48M1 56H24V66H1M24 61H48M48 46V61M48 53.5H72M72 18.5V53.5M72 36H97"/></svg>
     <h1>Womble Family Bowl Pick'Em 2026–27</h1>
-  </div>
+  <svg class="hbk hbk-r" viewBox="0 0 98 72" aria-hidden="true" focusable="false"><path d="M1 6H24V16H1M24 11H48M24 26H48M48 11V26M48 18.5H72M24 46H48M1 56H24V66H1M24 61H48M48 46V61M48 53.5H72M72 18.5V53.5M72 36H97"/></svg></div>
 </div></header>
 
 <style>
@@ -481,6 +481,10 @@ button.tg{font:inherit;color:inherit;text-align:left;cursor:pointer;width:100%}b
 .st-in .tgs{color:#d22;font-weight:700}
 .livedot{width:8px;height:8px;border-radius:50%;background:#d22;animation:pulse 1.4s infinite}
 @keyframes pulse{50%{opacity:.25}}@media (prefers-reduced-motion:reduce){.livedot{animation:none}}
+.htop{display:flex;align-items:center;justify-content:center;gap:clamp(10px,2vw,22px)}
+.htop h1{text-align:center;flex:0 1 auto;min-width:0}
+.hbk{flex:0 0 auto;width:clamp(44px,9vw,98px);height:auto;fill:none;stroke:#e8b923;stroke-width:2.5;stroke-linecap:square;stroke-linejoin:miter}.hbk path{vector-effect:non-scaling-stroke}@media (max-width:560px){.hbk{stroke-width:2}}
+.hbk-r{transform:scaleX(-1)}
 </style>
 <style id="tech">
 /* ---- Technical theme: square corners, monospace, black / white / red ---- */
