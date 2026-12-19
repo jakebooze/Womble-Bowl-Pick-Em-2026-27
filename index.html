@@ -309,8 +309,11 @@ function loadSheet(text){const rows=parseCSV(text).filter(r=>r.some(c=>c.trim())
 const SHEET_CSV="https://docs.google.com/spreadsheets/d/e/2PACX-1vSqZxbiKSRAcLXtmdpRxnBFiqRVIebhX0C1WtW3BjQ_Tirvl9GPEDJ6zgcYSe1GcOxam6MfJ5ERInAZ/pub?output=csv";
 const getCSV=(u,ms)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);return fetch(u,{cache:"no-store",signal:c.signal}).then(r=>r.ok?r.text():"").then(x=>{clearTimeout(t);return /^\uFEFF?[^\n<]*name/i.test(x)?x:""}).catch(()=>"")};
 // Read straight from the live sheet; picks.csv is used only if Google can't be reached.
-(async()=>{let t=await getCSV(SHEET_CSV+"&t="+Date.now(),8000);if(!t)t=await getCSV("picks.csv?t="+Date.now(),8000);if(!t)return;E=loadSheet(t);render()})();
+(async()=>{let t=await getCSV(SHEET_CSV+"&t="+Date.now(),8000);if(!t)t=await getCSV("picks.csv?t="+Date.now(),8000);if(!t)return;E=fixPicks(loadSheet(t));render()})();
 let PERSON=null;
+// Picks the commissioner confirmed were left off someone's form submission
+const PICK_FIX={"Luke":{r1b:"(11) Iowa"}};
+function fixPicks(list){for(const e of list){const f=PICK_FIX[e.name];if(f)e.p={...e.p,...f}}return list}
 function people(){return E.length?E:[{name:HOST,p:SN.p||{}}]}
 function personView(){
   const e=people().find(x=>x.name===PERSON);
