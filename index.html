@@ -327,7 +327,8 @@ function personView(){
     return `<div class="pk ${cls}"><div class="gn">${logo(g)}${esc(g.k==="cfp"&&g.tag&&g.bowl==="CFP Semifinal"?g.tag+" (Semifinal)":g.bowl)}<small>${esc(g.k==="cfp"?kickStr(g)+" · "+stadium(g):fmtShort(g.d))}</small></div><div class="mu">${esc(a)} vs. ${esc(b)}${r?`<br>Final: ${esc(r.score||r.winner)}`:""}</div><div class="pc">${esc(x||"–")}</div><div class="st">${esc(st)}</div></div>`}).join("");
   const saved=P;P=e.p;const bk=bracket(`${e.name}'s bracket`,"Their playoff picks, round by round",`${e.name}'s pick`);P=saved;
   return `<div class="pv"><section class="day"><a class="back" href="#">← Leaderboard</a><h2>${esc(e.name)} <small>Rank ${rank} of ${all.length}</small></h2>
-  <div class="psum"><div><b>${sc.pt}<small class="meta"> / ${pos}</small></b>Points</div><div><b>${sc.w+sc.l?Math.round(sc.w/(sc.w+sc.l)*100)+"%":"–"}</b>Win rate</div><div><b>${sc.w}–${sc.l}</b>Record</div><div><b>${e.p.nc?"🏆 "+esc(e.p.nc):"–"}</b>Champion pick</div></div>
+  <div class="psum"><div><b>${sc.pt}<small class="meta"> / ${pos}</small></b>Points</div><div><b>${sc.w+sc.l?Math.round(sc.w/(sc.w+sc.l)*100)+"%":"–"}</b>Win rate</div><div><b>${sc.w}–${sc.l}</b>Record</div><div><b>${e.p.nc?"🏆 "+esc(e.p.nc):"–"}</b>Champion pick</div><div class="tbk"><b>--</b>Point tie-breaker <button type="button" class="info" data-info="tbinfo" aria-expanded="false" aria-controls="tbinfo" aria-label="About the point tie-breaker">i</button></div></div>
+  <p class="tbinfo" id="tbinfo" hidden>A point total for the National Championship game. It will be used to break ties, if needed, after the bowl season concludes.</p>
   <div class="key"><span><i style="background:#1f9d55"></i>Correct</span><span><i style="background:#c0392b"></i>Wrong</span><span><i style="background:var(--line)"></i>Not played yet</span></div></section>
   ${bk}
   <section class="day"><h2>All picks <small>${G.filter(g=>e.p[g.id]).length} of ${G.length} games</small></h2><div class="pks">${rows}</div></section></div>`}
@@ -384,6 +385,7 @@ function whoPicked(g){const r=R[g.id],ps=people();
     return `<div class="wcol${res}"><h3>${esc(tName(nm))} <small>${who.length}</small></h3>${who.length?`<ul>${who.map(n=>`<li><a href="#player/${encodeURIComponent(n)}">${esc(n)}</a></li>`).join("")}</ul>`:`<p class="meta">Nobody</p>`}</div>`};
   const none=ps.filter(e=>!e.p[g.id]).map(e=>e.name);
   return `<div class="who"><div class="whoh"><b>${esc(g.bowl==="CFP Semifinal"?g.tag:g.bowl)}</b><button type="button" class="act whox" data-tg="${g.id}">Close</button></div><div class="wcols">${col("a")}${col("b")}</div>${none.length?`<p class="meta">No pick: ${none.map(esc).join(", ")}</p>`:""}</div>`}
+document.addEventListener("click",e=>{const i=e.target.closest("[data-info]");if(!i)return;const t=document.getElementById(i.dataset.info);if(!t)return;t.hidden=!t.hidden;i.setAttribute("aria-expanded",String(!t.hidden))});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-tg]");if(!b)return;OPEN=OPEN===b.dataset.tg?null:b.dataset.tg;const el=document.getElementById("today");if(el)el.innerHTML=todayBar()});
 async function pollLive(){clearTimeout(liveT);
   const {gs:tg}=todaySet(),now=Date.now();
@@ -491,6 +493,10 @@ button.tg{font:inherit;color:inherit;text-align:left;cursor:pointer;width:100%}b
 .htop h1{text-align:center;flex:0 1 auto;min-width:0}
 .hbk{flex:0 0 auto;width:clamp(44px,9vw,98px);height:auto;fill:none;stroke:#e8b923;stroke-width:2.5;stroke-linecap:square;stroke-linejoin:miter}.hbk path{vector-effect:non-scaling-stroke}@media (max-width:560px){.hbk{stroke-width:2}}
 .hbk-r{transform:scaleX(-1)}
+.info{display:inline-grid;place-items:center;width:18px;height:18px;padding:0;margin-left:4px;border:1.5px solid currentColor;background:none;color:var(--mute);font:italic 700 12px/1 Georgia,serif;cursor:pointer;vertical-align:1px}
+.info:hover,.info[aria-expanded=true]{color:var(--acc)}
+.info::before{content:"";position:absolute;inset:-12px}.info{position:relative}button.info.info{border-radius:50%!important}
+.tbinfo{margin:10px 0 0;max-width:52ch;padding:8px 12px;border-left:3px solid var(--acc);background:var(--card);color:var(--ink);font-size:14px}
 </style>
 <style id="tech">
 /* ---- Technical theme: square corners, monospace, black / white / red ---- */
