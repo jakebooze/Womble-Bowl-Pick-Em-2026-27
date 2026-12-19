@@ -219,11 +219,13 @@ const label=w=>{const g=byId[w];return g.k==="cfp"&&g.bowl.includes("First")?`${
 function team(g,s){const v=g[s];return typeof v==="string"?v:(P[v.w]||null)}
 function clean(){let ch=true;while(ch){ch=false;for(const g of G){const p=P[g.id];if(p&&p!==team(g,"a")&&p!==team(g,"b")){delete P[g.id];ch=true}}}}
 const dfmt=d=>new Date(d+"T12:00:00").toLocaleDateString("en-US",{weekday:"long",month:"short",day:"numeric"});
+// teams that have lost a finished game; any later pick of them is already a loss
+function outTeams(){const o=new Set();for(const id in R){const r=R[id];if(r&&r.pts)for(const t in r.pts)if(t!==r.winner)o.add(t)}return o}
 function btn(g,s){const n=team(g,s),r=R[g.id];
   if(!n)return `<div class="t tbd">Winner: ${esc(label(g[s].w))}</div>`;
   const on=P[g.id]===n,ln=g.id==="nc"&&on?`<span class="tro" aria-label="National champion pick">🏆</span>`:"";
   if(r){const cls=on?(r.winner===n?"ok":"bad"):(r.winner===n?"real":"");return `<div class="t ${cls}" aria-pressed="${on}">${esc(n)}${ln}</div>`}
-  if(!EDIT)return `<div class="t" aria-pressed="${on}">${esc(n)}${ln}</div>`;
+  if(!EDIT)return `<div class="t${outTeams().has(n)?" bad":""}" aria-pressed="${on}">${esc(n)}${ln}</div>`;
   if(closed(g))return `<div class="t locked" aria-pressed="false">${esc(n)}</div>`;
   return `<button class="t" data-g="${g.id}" data-n="${esc(n)}" aria-pressed="${on}">${esc(n)}${ln}</button>`}
 function resLine(g){const r=R[g.id];if(!r)return "";const p=P[g.id];
@@ -315,9 +317,10 @@ function personView(){
   if(!e)return `<section class="day"><a class="back" href="#">← Leaderboard</a><p class="bkhint">${E.length?"No one by that name is on the leaderboard.":"Loading picks…"}</p></section>`;
   const sc=scoreOf(e.p),pos=G.reduce((a,g)=>a+(R[g.id]?PV(g.id):0),0);
   const all=ranked(),me=all.find(x=>x.name===e.name),rank=me?me.rl:"–";
+  const OUT=outTeams();
   const rows=G.map(g=>{const saved=P;P=e.p;const a=team(g,"a")||"TBD",b=team(g,"b")||"TBD";P=saved;
-    const x=e.p[g.id],r=R[g.id],cls=x&&r?(x===r.winner?"w":"l"):"";
-    const st=!x?"No pick":r?(x===r.winner?`✓ +${PV(g.id)}`:"✗ 0"):`${ptl(g.id)}`;
+    const x=e.p[g.id],r=R[g.id],dead=!r&&x&&OUT.has(x),cls=x&&r?(x===r.winner?"w":"l"):dead?"l":"";
+    const st=!x?"No pick":r?(x===r.winner?`✓ +${PV(g.id)}`:"✗ 0"):dead?"✗ Eliminated":`${ptl(g.id)}`;
     return `<div class="pk ${cls}"><div class="gn">${logo(g)}${esc(g.k==="cfp"&&g.tag&&g.bowl==="CFP Semifinal"?g.tag+" (Semifinal)":g.bowl)}<small>${esc(g.k==="cfp"?kickStr(g)+" · "+stadium(g):fmtShort(g.d))}</small></div><div class="mu">${esc(a)} vs. ${esc(b)}${r?`<br>Final: ${esc(r.score||r.winner)}`:""}</div><div class="pc">${esc(x||"–")}</div><div class="st">${esc(st)}</div></div>`}).join("");
   const saved=P;P=e.p;const bk=bracket(`${e.name}'s bracket`,"Their playoff picks, round by round",`${e.name}'s pick`);P=saved;
   return `<div class="pv"><section class="day"><a class="back" href="#">← Leaderboard</a><h2>${esc(e.name)} <small>Rank ${rank} of ${all.length}</small></h2>
