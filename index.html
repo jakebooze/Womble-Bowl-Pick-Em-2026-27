@@ -251,7 +251,7 @@ function kick(g){const m=String(g.t).match(/^(noon|(\d{1,2})(?::(\d{2}))?\s*([ap
 const kickStr=g=>{const k=kick(g);if(!k)return fmtShort(g.d);return k.toLocaleString(undefined,{weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit",timeZoneName:"short"})};
 const stadium=g=>g.loc.split(",")[0];
 const fmtShort=d=>new Date(d+"T12:00:00").toLocaleDateString("en-US",{month:"short",day:"numeric"});
-function scoreOf(p){let pt=0,w=0,l=0;for(const g of G){const r=R[g.id],x=p&&p[g.id];if(!r||!x)continue;if(x===r.winner){w++;pt+=PV(g.id)}else l++}return{pt,w,l}}
+function scoreOf(p){let pt=0,w=0,l=0;for(const g of G){const r=R[g.id],x=p&&p[g.id];if(!r||!x)continue;if(x===r.winner){w++;pt+=PV(g.id)}else{l++;if(g.k==="cfp")pt-=PV(g.id)}}return{pt,w,l}}
 function ranked(){
   const rows=people().map(e=>({...e,...scoreOf(e.p)})).map(e=>({...e,wr:e.w+e.l?e.w/(e.w+e.l):-1})).sort((a,b)=>b.pt-a.pt||b.wr-a.wr||b.w-a.w||String(a.name).localeCompare(String(b.name)));
   const key=e=>e.pt+"|"+e.wr,cnt={};rows.forEach(e=>cnt[key(e)]=(cnt[key(e)]||0)+1);
@@ -265,7 +265,7 @@ function standings(){
   return `<section class="day today" id="today" aria-live="polite">${todayBar()}</section><section class="day"><h2>Leaderboard <small>${rows.length} ${rows.length>1?"players":"player"} · tap a name to see their picks and bracket</small></h2>
   <div class="lbtns"><button class="act" id="copylb">Copy Leaderboard</button></div>
   <div class="scroll"><table class="stand"><thead><tr><th>#</th><th>Name</th><th class="num">Points</th><th class="num">Win rate</th></tr></thead><tbody>${tr}</tbody></table></div>
-  <div class="ppts"><h3>Points Per Correct Pick:</h3><ul><li><b>+1:</b> Correct Bowl Pick</li><li><b>+2:</b> Correct First Round Pick</li><li><b>+3:</b> Correct Quarterfinal Pick</li><li><b>+4:</b> Correct Semifinal Pick</li><li><b>+5:</b> Correct National Champion</li></ul></div><p class="bkhint">${SKIP.length?` ${SKIP.length} pick${SKIP.length>1?"s in the sheet didn't match a game or team and weren't":" in the sheet didn't match a game or team and wasn't"} counted.`:""}</p></section>`}
+  <div class="ppts"><h3>Points Per Correct Pick:</h3><ul><li><b>+1:</b> Correct Bowl Pick</li><li><b>+2:</b> Correct First Round Pick</li><li><b>+3:</b> Correct Quarterfinal Pick</li><li><b>+4:</b> Correct Semifinal Pick</li><li><b>+5:</b> Correct National Champion</li><li><b>−2 to −5:</b> Missed Playoff Pick (minus that game's points)</li></ul></div><p class="bkhint">${SKIP.length?` ${SKIP.length} pick${SKIP.length>1?"s in the sheet didn't match a game or team and weren't":" in the sheet didn't match a game or team and wasn't"} counted.`:""}</p></section>`}
 // ---- Picks sheet (picks.csv): one row per person, first column = name, other columns = games ----
 let SKIP=[];
 function parseCSV(t){const out=[];let row=[],f="",q=false;t=t.replace(/^\uFEFF/,"");
@@ -320,7 +320,7 @@ function personView(){
   const OUT=outTeams();
   const rows=G.map(g=>{const saved=P;P=e.p;const a=team(g,"a")||"TBD",b=team(g,"b")||"TBD";P=saved;
     const x=e.p[g.id],r=R[g.id],dead=!r&&x&&OUT.has(x),cls=x&&r?(x===r.winner?"w":"l"):dead?"l":"";
-    const st=!x?"No pick":r?(x===r.winner?`✓ +${PV(g.id)}`:"✗ 0"):dead?"✗ Eliminated":`${ptl(g.id)}`;
+    const st=!x?"No pick":r?(x===r.winner?`✓ +${PV(g.id)}`:g.k==="cfp"?`✗ −${PV(g.id)}`:"✗ 0"):dead?"✗ Eliminated":`${ptl(g.id)}`;
     return `<div class="pk ${cls}"><div class="gn">${logo(g)}${esc(g.k==="cfp"&&g.tag&&g.bowl==="CFP Semifinal"?g.tag+" (Semifinal)":g.bowl)}<small>${esc(g.k==="cfp"?kickStr(g)+" · "+stadium(g):fmtShort(g.d))}</small></div><div class="mu">${esc(a)} vs. ${esc(b)}${r?`<br>Final: ${esc(r.score||r.winner)}`:""}</div><div class="pc">${esc(x||"–")}</div><div class="st">${esc(st)}</div></div>`}).join("");
   const saved=P;P=e.p;const bk=bracket(`${e.name}'s bracket`,"Their playoff picks, round by round",`${e.name}'s pick`);P=saved;
   return `<div class="pv"><section class="day"><a class="back" href="#">← Leaderboard</a><h2>${esc(e.name)} <small>Rank ${rank} of ${all.length}</small></h2>
@@ -339,7 +339,7 @@ const PICKS_OPEN_FROM="2026-12-20";
 const closed=g=>g.d<PICKS_OPEN_FROM||!!R[g.id]||!!(kick(g)&&kick(g)<new Date());
 // Leaderboard as text, one line per point total, highest first: "4 Points: Kris Booze, Luke"
 function leaderText(){const by=new Map();for(const e of ranked()){if(!by.has(e.pt))by.set(e.pt,[]);by.get(e.pt).push(e.name)}
-  return [...by.keys()].sort((a,b)=>b-a).map(pt=>`${pt} Point${pt===1?"":"s"}: ${by.get(pt).join(", ")}`).join("\n")}
+  return [...by.keys()].sort((a,b)=>b-a).map(pt=>`${pt} Point${Math.abs(pt)===1?"":"s"}: ${by.get(pt).join(", ")}`).join("\n")}
 const pickText=()=>G.map((g,i)=>`${i+1}. ${formLabel(g)}: ${(!closed(g)&&P[g.id])||"No pick"}`).join("\n");
 function picksView(){
   const open=G.filter(g=>!closed(g)),done=open.filter(g=>P[g.id]).length;
