@@ -365,18 +365,23 @@ function todaySet(){const today=etDay(Date.now());
   let gs=G.filter(g=>g.d===today||(LIVE[g.id]&&LIVE[g.id].state==="in")),lbl="Today's games",day=today;
   if(!gs.length){day=G.map(g=>g.d).filter(d=>d>today).sort()[0];if(day){gs=G.filter(g=>g.d===day);lbl="Next up · "+dfmt(day)}}
   return {gs:gs.sort((a,b)=>(kick(a)||0)-(kick(b)||0)),lbl,days:[...new Set(gs.map(g=>g.d))]}}
+// spread and over/under: ESPN's current line when it has one, otherwise the line saved with the game
+function lineOf(g){const L=LIVE[g.id];let sp=L&&L.line,ou=L&&L.ou;
+  if(!sp&&g.fav&&g.sp!=null)sp=`${tName(g.fav)} −${g.sp}`;if(ou==null&&g.tot!=null)ou=g.tot;
+  if(sp&&/^even|pk$/i.test(sp))sp="Pick'em";
+  return [sp?esc(String(sp).replace(/-(?=\d)/,"−")):"",ou!=null?`O/U ${esc(ou)}`:""].filter(Boolean).join(" · ")}
 function todayBar(){const {gs,lbl}=todaySet();if(!gs.length)return "";
   const tiles=gs.map(g=>{const L=LIVE[g.id],r=R[g.id];
     const st=L?L.state:r?"post":"pre";
     const side=s=>{const nm=realTeam(g,s)||(L&&L.names[s])||"TBD";
       const sc=L&&L.state!=="pre"?L.sc[s]:r&&r.pts?r.pts[nm]:"";
-      const n=realTeam(g,s)?people().filter(e=>e.p[g.id]===nm).length:0;
+      const n=realTeam(g,s)?people().filter(e=>e.p[g.id]===nm).length:0,tot=people().filter(e=>e.p[g.id]).length,pct=tot?Math.round(n/tot*100):0;
       const win=st==="post"&&(r?r.winner===nm:L&&L.win===s);
       const lose=st==="post"&&!win&&(r||L&&L.win);
-      return `<div class="tgt${win?" win":lose?" lose":""}"><span>${esc(tName(nm))}${n?`<small>${n} pick${n>1?"s":""}</small>`:""}</span><b>${sc??""}</b></div>`};
+      return `<div class="tgt${win?" win":lose?" lose":""}"><span>${esc(tName(nm))}${tot&&realTeam(g,s)?`<small>${pct}%</small>`:""}</span><b>${sc??""}</b></div>`};
     const k=kick(g);
     const stat=st==="in"?`<span class="livedot" aria-hidden="true"></span>${esc(L.detail)}`:st==="post"?"Final":(k?k.toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit",timeZoneName:"short"}):esc(g.t))+(g.tv?" · "+esc(g.tv):"");
-    return `<button type="button" class="tg st-${st}${OPEN===g.id?" open":""}" data-tg="${g.id}" aria-expanded="${OPEN===g.id}"><div class="tgh">${logo(g)}<b>${esc(g.bowl==="CFP Semifinal"?g.tag:g.bowl)}</b></div>${side("a")}${side("b")}<div class="tgs">${stat}</div></button>`}).join("");
+    return `<button type="button" class="tg st-${st}${OPEN===g.id?" open":""}" data-tg="${g.id}" aria-expanded="${OPEN===g.id}"><div class="tgh">${logo(g)}<b>${esc(g.bowl==="CFP Semifinal"?g.tag:g.bowl)}</b></div>${side("a")}${side("b")}${lineOf(g)?`<div class="tgl">${lineOf(g)}</div>`:""}<div class="tgs">${stat}</div></button>`}).join("");
   const og=gs.find(g=>g.id===OPEN);
   return `<h2>${lbl} <small>${gs.length} game${gs.length>1?"s":""}</small></h2><div class="tgrow">${tiles}</div>${og?whoPicked(og):""}`}
 function whoPicked(g){const r=R[g.id],ps=people();
@@ -400,7 +405,7 @@ async function pollLive(){clearTimeout(liveT);
         const g=gs.find(g=>{const k=kick(g);if(!k||Math.abs(k-t)>3*36e5)return false;const ts=["a","b"].map(s=>realTeam(g,s)).filter(Boolean);
           return ts.length?ts.some(n=>cs.some(c=>c.keys.includes(nk(n)))):true});
         if(!g)continue;
-        const L={state:ev.status.type.state,detail:ev.status.type.shortDetail||"",sc:{},names:{}};let left=[...cs];
+        const od=(c.odds||[])[0]||{};const L={state:ev.status.type.state,detail:ev.status.type.shortDetail||"",sc:{},names:{},line:od.details||null,ou:od.overUnder!=null?od.overUnder:null};let left=[...cs];
         for(const s of ["a","b"]){const n=realTeam(g,s);let i=n?left.findIndex(c=>c.keys.includes(nk(n))):-1;if(i<0&&!n)i=left.findIndex(c=>!["a","b"].some(z=>realTeam(g,z)&&c.keys.includes(nk(realTeam(g,z)))));if(i<0)continue;
           const c=left.splice(i,1)[0];L.sc[s]=c.score;L.names[s]=c.name==="TBD"?"TBD":c.name;if(c.winner)L.win=s}
         LIVE[g.id]=L;
@@ -485,6 +490,7 @@ button.tg{font:inherit;color:inherit;text-align:left;cursor:pointer;width:100%}b
 .tgt small{font-weight:400;color:var(--mute);font-size:12px;margin-left:6px}
 .tgt b{font-variant-numeric:tabular-nums;font-size:18px}
 .tgt.lose{color:var(--mute)}.tgt.win b{color:var(--acc)}
+.tgl{font-size:12px;color:var(--mute);font-family:var(--mono)}
 .tgs{font-size:12px;color:var(--mute);margin-top:2px;display:flex;align-items:center;gap:6px;text-transform:uppercase;letter-spacing:.04em}
 .st-in .tgs{color:#d22;font-weight:700}
 .livedot{width:8px;height:8px;border-radius:50%;background:#d22;animation:pulse 1.4s infinite}
