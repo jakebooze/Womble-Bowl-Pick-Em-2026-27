@@ -139,7 +139,7 @@ div.t{cursor:default}.t.tbd{color:var(--mute);font-style:italic;font-weight:500;
 .nm{display:grid;gap:6px;font-weight:600;margin-top:14px;max-width:420px}.nm input{font:inherit;min-height:44px;padding:0 12px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
 .t.locked{cursor:default;color:var(--mute);border-style:dashed}.t.locked[aria-pressed=true]{background:transparent;color:var(--ink);border:2px solid var(--ink)}
 .subbar{position:sticky;bottom:0;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:24px;padding:12px 16px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 -4px 16px rgba(0,0,0,.12)}
-.subbar b{font:700 22px var(--mono)}.act{min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:15px}
+.subbar b{font:700 22px var(--mono)}.subacts{display:flex;gap:10px;flex-wrap:wrap}.act{min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:15px}
 .subwarn{color:#c0392b;font-weight:600;margin-top:12px}.subdone{margin-top:18px;background:var(--card);border:1px solid var(--line);border-left:6px solid #1f9d55;border-radius:12px;padding:16px;display:grid;gap:10px}
 .subdone h3{font-size:24px}.subdone p{margin:0}.subbtns{display:flex;flex-wrap:wrap;gap:8px}.subdone textarea{width:100%;font:14px/1.4 ui-monospace,monospace;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:10px}
 .note{font-size:13px;color:var(--mute);margin-top:30px;max-width:80ch}
@@ -354,7 +354,7 @@ function picksView(){
   <p class="tbinfo" id="tbinfo2" hidden>A point total for the National Championship game. It will be used to break ties, if needed, after the bowl season concludes.</p>
   <p class="bkhint">Your picks are saved on this device until you submit. Games before Sunday, Dec. 20 are closed, and any game that has kicked off locks.</p></section>
   ${days.map(d=>{const gs=G.filter(g=>g.d===d&&!R[g.id]);return `<section class="day"><h2>${dfmt(d)} <small>${gs.length} game${gs.length>1?"s":""}</small></h2><div class="grid">${gs.map(card).join("")}</div></section>`}).join("")}
-  <div class="subbar"><span><b>${done}</b> of ${open.length} open games picked</span><button class="act hot" id="submitp">Submit picks</button></div>
+  <div class="subbar"><span><b>${done}</b> of ${open.length} open games picked</span><span class="subacts"><button class="act" id="resetp">Reset</button><button class="act hot" id="submitp">Submit picks</button></span></div>
   <div id="subout"></div>`}
 // ---- Today's games bar: live scores from ESPN's public scoreboard, refreshed every minute ----
 let LIVE={},liveT=null,OPEN=null;
@@ -456,6 +456,10 @@ document.querySelectorAll(".seg button").forEach(b=>b.addEventListener("click",(
 document.getElementById("list").addEventListener("input",e=>{if(e.target.id==="pname"){DRAFT.name=e.target.value;saveDraft()}if(e.target.id==="ptb"){DRAFT.tb=e.target.value.replace(/[^\d]/g,"");saveDraft()}});
 async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(e){const a=document.createElement("textarea");a.value=t;a.style.position="fixed";a.style.opacity="0";document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand("copy")}catch(_){}a.remove();return ok}}
 document.getElementById("list").addEventListener("click",async e=>{const out=document.getElementById("subout");
+  if(e.target.id==="resetp"){const b=e.target;
+    // two taps so nobody wipes their picks by accident
+    if(!b.dataset.c){b.dataset.c="1";b.textContent="Tap again to reset";setTimeout(()=>{if(b.isConnected){delete b.dataset.c;b.textContent="Reset"}},4000);return}
+    P={};DRAFT={name:"",p:{},tb:""};try{localStorage.removeItem(DKEY)}catch(_){}render();window.scrollTo({top:0});return}
   if(e.target.id==="submitp"){const name=DRAFT.name.trim();
     if(!name){out.innerHTML=`<p class="subwarn">Type your name at the top first.</p>`;document.getElementById("pname").focus();return}
     const tb=String(DRAFT.tb||"").trim(),picks=pickText(),fu=formUrl(name,picks,tb),win=fu?window.open(fu,"_blank"):null,ok=await copyText(name+"\n\n"+picks);
