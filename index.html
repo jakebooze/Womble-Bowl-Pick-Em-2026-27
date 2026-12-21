@@ -416,7 +416,9 @@ async function pollLive(){clearTimeout(liveT);
         if(L.state==="post"&&!R[g.id]&&A&&B&&L.sc.a!=null&&L.sc.b!=null){const sa=+L.sc.a,sb=+L.sc.b;const ws=L.win||(sa>sb?"a":sb>sa?"b":null);
           if(ws){const W=ws==="a"?A:B,Lo=ws==="a"?B:A;R[g.id]={at:new Date(ev.date).toISOString(),pts:{[A]:sa,[B]:sb},score:`${tName(W)} ${Math.max(sa,sb)}, ${tName(Lo)} ${Math.min(sa,sb)}`,winner:W,src:"espn"};changed=true}}}
     }catch(e){}}
-    if(changed&&(filt==="stand"||filt==="person"))render();
+    // on the picks page, wait until the person isn't typing so their name box isn't reset mid-word
+    if(changed&&filt==="picks"){const a=document.activeElement;if(a&&a.tagName==="INPUT")a.addEventListener("blur",()=>{if(filt==="picks")render()},{once:true});else render()}
+    else if(changed&&(filt==="stand"||filt==="person"))render();
     else{const el=document.getElementById("today");if(el)el.innerHTML=todayBar()}}
   const live=gs.some(g=>{const k=kick(g),L=LIVE[g.id];return L?L.state==="in"||(L.state==="pre"&&k&&k-Date.now()<15*6e4):k&&Date.now()>k-15*6e4&&!R[g.id]});
   liveT=setTimeout(pollLive,live?60e3:5*60e3)}
