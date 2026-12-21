@@ -349,7 +349,7 @@ function picksView(){
   const open=G.filter(g=>!closed(g)),done=open.filter(g=>P[g.id]).length;
   const days=[...new Set(G.filter(g=>!R[g.id]).map(g=>g.d))];
   return `<section class="day mp"><a class="back" href="#">← Leaderboard</a><h2>Make your picks <small>Tap a team to pick it. Playoff winners move on to the next round.</small></h2>
-  <label class="nm">Your name<input id="pname" type="text" autocomplete="name" placeholder="First and last name" value="${esc(DRAFT.name)}"></label>
+  <label class="nm">Your name<input id="pname" type="text" autocomplete="name" placeholder="Name" value="${esc(DRAFT.name)}"></label>
   <p class="bkhint">Your picks are saved on this device until you submit. Games before Sunday, Dec. 20 are closed, and any game that has kicked off locks.</p></section>
   ${days.map(d=>{const gs=G.filter(g=>g.d===d&&!R[g.id]);return `<section class="day"><h2>${dfmt(d)} <small>${gs.length} game${gs.length>1?"s":""}</small></h2><div class="grid">${gs.map(card).join("")}</div></section>`}).join("")}
   <div class="subbar"><span><b>${done}</b> of ${open.length} open games picked</span><button class="act hot" id="submitp">Submit picks</button></div>
