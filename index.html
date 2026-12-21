@@ -216,7 +216,7 @@ const touch=()=>push();
 function push(){if(!PREF||!EDIT)return;clearTimeout(wq);wq=setTimeout(()=>{wq=null;PREF.set({p:{...P},t:Date.now()}).catch(()=>flash("Couldn't save that pick"))},600)}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const label=w=>{const g=byId[w];return g.k==="cfp"&&g.bowl.includes("First")?`${team(g,"a")||"?"} / ${team(g,"b")||"?"}`:`${g.bowl==="CFP Semifinal"?g.tag:g.bowl} winner`};
-function team(g,s){const v=g[s];return typeof v==="string"?v:(P[v.w]||null)}
+function team(g,s){const v=g[s];if(typeof v==="string")return v;if(EDIT&&R[v.w])return R[v.w].winner;return P[v.w]||null}
 function clean(){let ch=true;while(ch){ch=false;for(const g of G){const p=P[g.id];if(p&&p!==team(g,"a")&&p!==team(g,"b")){delete P[g.id];ch=true}}}}
 const dfmt=d=>new Date(d+"T12:00:00").toLocaleDateString("en-US",{weekday:"long",month:"short",day:"numeric"});
 // teams that have lost a finished game; any later pick of them is already a loss
