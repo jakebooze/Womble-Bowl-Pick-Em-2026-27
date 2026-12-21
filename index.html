@@ -139,7 +139,7 @@ div.t{cursor:default}.t.tbd{color:var(--mute);font-style:italic;font-weight:500;
 .nm{display:grid;gap:6px;font-weight:600;margin-top:14px;max-width:420px}.nm input{font:inherit;min-height:44px;padding:0 12px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
 .t.locked{cursor:default;color:var(--mute);border-style:dashed}.t.locked[aria-pressed=true]{background:transparent;color:var(--ink);border:2px solid var(--ink)}
 .subbar{position:sticky;bottom:0;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:24px;padding:12px 16px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 -4px 16px rgba(0,0,0,.12)}
-.subbar b{font:700 22px var(--mono)}.subacts{display:flex;gap:10px;flex-wrap:wrap}.act{min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:15px}
+.subbar b{font:700 22px var(--mono)}.mptop{display:flex;justify-content:space-between;align-items:center;gap:24px}.mptop .back{margin:0}#resetp{min-height:36px;padding:0 14px;font-size:13px}.act{min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:15px}
 .subwarn{color:#c0392b;font-weight:600;margin-top:12px}.subdone{margin-top:18px;background:var(--card);border:1px solid var(--line);border-left:6px solid #1f9d55;border-radius:12px;padding:16px;display:grid;gap:10px}
 .subdone h3{font-size:24px}.subdone p{margin:0}.subbtns{display:flex;flex-wrap:wrap;gap:8px}.subdone textarea{width:100%;font:14px/1.4 ui-monospace,monospace;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:10px}
 .note{font-size:13px;color:var(--mute);margin-top:30px;max-width:80ch}
@@ -348,13 +348,13 @@ const pickText=()=>G.map((g,i)=>`${i+1}. ${formLabel(g)}: ${(!closed(g)&&P[g.id]
 function picksView(){
   const open=G.filter(g=>!closed(g)),done=open.filter(g=>P[g.id]).length;
   const days=[...new Set(G.filter(g=>!R[g.id]).map(g=>g.d))];
-  return `<section class="day mp"><a class="back" href="#">← Leaderboard</a><h2>Make your picks <small>Tap a team to pick it. Playoff winners move on to the next round.</small></h2>
+  return `<section class="day mp"><div class="mptop"><a class="back" href="#">← Leaderboard</a><button class="act" id="resetp">Reset</button></div><h2>Make your picks <small>Tap a team to pick it. Playoff winners move on to the next round.</small></h2>
   <label class="nm">Your name<input id="pname" type="text" autocomplete="name" placeholder="Name" value="${esc(DRAFT.name)}"></label>
   <label class="nm"><span>Point tie-breaker <button type="button" class="info" data-info="tbinfo2" aria-expanded="false" aria-controls="tbinfo2" aria-label="About the point tie-breaker">i</button></span><input id="ptb" type="number" inputmode="numeric" min="0" max="200" step="1" placeholder="Total points in the National Championship" value="${esc(DRAFT.tb||"")}"></label>
   <p class="tbinfo" id="tbinfo2" hidden>A point total for the National Championship game. It will be used to break ties, if needed, after the bowl season concludes.</p>
   <p class="bkhint">Your picks are saved on this device until you submit. Games before Sunday, Dec. 20 are closed, and any game that has kicked off locks.</p></section>
   ${days.map(d=>{const gs=G.filter(g=>g.d===d&&!R[g.id]);return `<section class="day"><h2>${dfmt(d)} <small>${gs.length} game${gs.length>1?"s":""}</small></h2><div class="grid">${gs.map(card).join("")}</div></section>`}).join("")}
-  <div class="subbar"><span><b>${done}</b> of ${open.length} open games picked</span><span class="subacts"><button class="act" id="resetp">Reset</button><button class="act hot" id="submitp">Submit picks</button></span></div>
+  <div class="subbar"><span><b>${done}</b> of ${open.length} open games picked</span><button class="act hot" id="submitp">Submit picks</button></div>
   <div id="subout"></div>`}
 // ---- Today's games bar: live scores from ESPN's public scoreboard, refreshed every minute ----
 let LIVE={},liveT=null,OPEN=null;
