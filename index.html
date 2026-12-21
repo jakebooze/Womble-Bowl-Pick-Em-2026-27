@@ -208,8 +208,8 @@ const ptl=id=>`${PV(id)} pt${PV(id)>1?"s":""}`;
 let SN={p:{},r:{}};try{SN=JSON.parse(document.getElementById("snap").textContent)}catch(e){}
 const HOST="Host";
 let E=Array.isArray(SN.e)?SN.e:[];
-const DKEY="womble-draft-2026-27";let DRAFT={name:"",p:{}};try{const d=JSON.parse(localStorage.getItem(DKEY)||"null");if(d&&d.p)DRAFT={name:String(d.name||""),p:d.p}}catch(e){}
-const saveDraft=()=>{try{localStorage.setItem(DKEY,JSON.stringify({name:DRAFT.name,p:P}))}catch(e){}};
+const DKEY="womble-draft-2026-27";let DRAFT={name:"",p:{}};try{const d=JSON.parse(localStorage.getItem(DKEY)||"null");if(d&&d.p)DRAFT={name:String(d.name||""),p:d.p,tb:String(d.tb||"")}}catch(e){}
+const saveDraft=()=>{try{localStorage.setItem(DKEY,JSON.stringify({name:DRAFT.name,p:P,tb:DRAFT.tb||""}))}catch(e){}};
 let P={...DRAFT.p},R={...SN.r},hist=[],filt="stand",EDIT=false,PREF=null,wq=null;
 const save=()=>{};
 const touch=()=>push();
@@ -284,7 +284,7 @@ function matchTeam(g,v){const n=norm(v);if(!n)return null;const ts=teamsFor(g);r
 function gamesFor(h){const n=norm(h);if(!n)return [];
   const ex=G.filter(g=>norm(g.id)===n||norm(colName(g))===n);if(ex.length)return ex;
   return G.filter(g=>norm(g.bowl)===n||norm(g.bowl)===n.replace(/bowl$/,"")+"bowl")}
-function loadForm(rows,hdr){const ni=hdr.findIndex(h=>norm(h)==="name"),pi=hdr.findIndex(h=>norm(h)==="picks"),ti=hdr.findIndex(h=>norm(h)==="timestamp");
+function loadForm(rows,hdr){const ni=hdr.findIndex(h=>norm(h)==="name"),pi=hdr.findIndex(h=>norm(h)==="picks"),ti=hdr.findIndex(h=>norm(h)==="timestamp"),bi=hdr.findIndex(h=>norm(h).includes("tiebreaker"));
   SKIP=[];const by=new Map();
   for(const r of rows.slice(1)){const name=(r[ni]||"").trim();if(!name)continue;const p={};
     for(const ln of String(r[pi]||"").split(/\n/)){const m=ln.trim().match(/^(\d+)\.\s*(.+):\s*(.+)$/);if(!m)continue;
@@ -293,8 +293,8 @@ function loadForm(rows,hdr){const ni=hdr.findIndex(h=>norm(h)==="name"),pi=hdr.f
       if(!gs.length)gs=G.filter(g=>norm(lab).startsWith(norm(g.bowl)));
       let hit=null;for(const g of gs){if(p[g.id])continue;const t=matchTeam(g,v);if(t){hit=[g,t];break}}
       if(hit)p[hit[0].id]=hit[1];else SKIP.push(`${name}: "${lab}" = "${v}"`)}
-    const ts=ti>=0?Date.parse(r[ti])||0:0,k=norm(name),old=by.get(k);
-    if(!old)by.set(k,{name,p,ts});else if(ts>=old.ts)by.set(k,{name,p:{...old.p,...p},ts});else old.p={...p,...old.p}}
+    const ts=ti>=0?Date.parse(r[ti])||0:0,k=norm(name),old=by.get(k),tb=bi>=0?(String(r[bi]||"").match(/\d+/)||[""])[0]:"";
+    if(!old)by.set(k,{name,p,ts,tb});else if(ts>=old.ts)by.set(k,{name,p:{...old.p,...p},ts,tb:tb||old.tb});else{old.p={...p,...old.p};if(!old.tb)old.tb=tb}}
   return [...by.values()]}
 function loadSheet(text){const rows=parseCSV(text).filter(r=>r.some(c=>c.trim()));if(rows.length<2)return [];
   if(rows[0].some(h=>norm(h)==="picks")&&rows[0].some(h=>norm(h)==="name"))return loadForm(rows,rows[0]);
@@ -327,16 +327,16 @@ function personView(){
     return `<div class="pk ${cls}"><div class="gn">${logo(g)}${esc(g.k==="cfp"&&g.tag&&g.bowl==="CFP Semifinal"?g.tag+" (Semifinal)":g.bowl)}<small>${esc(g.k==="cfp"?kickStr(g)+" · "+stadium(g):fmtShort(g.d))}</small></div><div class="mu">${esc(a)} vs. ${esc(b)}${r?`<br>Final: ${esc(r.score||r.winner)}`:""}</div><div class="pc">${esc(x||"–")}</div><div class="st">${esc(st)}</div></div>`}).join("");
   const saved=P;P=e.p;const bk=bracket(`${e.name}'s bracket`,"Their playoff picks, round by round",`${e.name}'s pick`);P=saved;
   return `<div class="pv"><section class="day"><a class="back" href="#">← Leaderboard</a><h2>${esc(e.name)} <small>Rank ${rank} of ${all.length}</small></h2>
-  <div class="psum"><div><b>${sc.pt}<small class="meta"> / ${pos}</small></b>Points</div><div><b>${sc.w+sc.l?Math.round(sc.w/(sc.w+sc.l)*100)+"%":"–"}</b>Win rate</div><div><b>${sc.w}–${sc.l}</b>Record</div><div><b>${e.p.nc?"🏆 "+esc(e.p.nc):"–"}</b>Champion pick</div><div class="tbk"><b>--</b>Point tie-breaker <button type="button" class="info" data-info="tbinfo" aria-expanded="false" aria-controls="tbinfo" aria-label="About the point tie-breaker">i</button></div></div>
+  <div class="psum"><div><b>${sc.pt}<small class="meta"> / ${pos}</small></b>Points</div><div><b>${sc.w+sc.l?Math.round(sc.w/(sc.w+sc.l)*100)+"%":"–"}</b>Win rate</div><div><b>${sc.w}–${sc.l}</b>Record</div><div><b>${e.p.nc?"🏆 "+esc(e.p.nc):"–"}</b>Champion pick</div><div class="tbk"><b>${e.tb?esc(e.tb):"--"}</b>Point tie-breaker <button type="button" class="info" data-info="tbinfo" aria-expanded="false" aria-controls="tbinfo" aria-label="About the point tie-breaker">i</button></div></div>
   <p class="tbinfo" id="tbinfo" hidden>A point total for the National Championship game. It will be used to break ties, if needed, after the bowl season concludes.</p>
   <div class="key"><span><i style="background:#1f9d55"></i>Correct</span><span><i style="background:#c0392b"></i>Wrong</span><span><i style="background:var(--line)"></i>Not played yet</span></div></section>
   ${bk}
   <section class="day"><h2>All picks <small>${G.filter(g=>e.p[g.id]).length} of ${G.length} games</small></h2><div class="pks">${rows}</div></section></div>`}
 // Google Form prefill link: make a prefilled link with any text in Name and Picks and paste it here.
 // The first entry.* field is Name, the second is Picks.
-const FORM_PREFILL="https://docs.google.com/forms/d/e/1FAIpQLSdM1n2A8qGIfmb9921aDlVIQrYegMOQ3DctINxldIIoNyW6WA/viewform?usp=pp_url&entry.848597517=Test1&entry.586004583=Test2";
-function formUrl(name,picks){if(!FORM_PREFILL)return null;try{const u=new URL(FORM_PREFILL);const ks=[...u.searchParams.keys()].filter(k=>/^entry\.\d+$/.test(k));if(ks.length<2)return null;
-  u.searchParams.set(ks[0],name);u.searchParams.set(ks[1],picks);u.searchParams.set("usp","pp_url");return u.toString()}catch(e){return null}}
+const FORM_PREFILL="https://docs.google.com/forms/d/e/1FAIpQLSdM1n2A8qGIfmb9921aDlVIQrYegMOQ3DctINxldIIoNyW6WA/viewform?usp=pp_url&entry.848597517=Test1&entry.586004583=Test2&entry.1600019937=Test3";
+function formUrl(name,picks,tb){if(!FORM_PREFILL)return null;try{const u=new URL(FORM_PREFILL);const ks=[...u.searchParams.keys()].filter(k=>/^entry\.\d+$/.test(k));if(ks.length<2)return null;
+  u.searchParams.set(ks[0],name);u.searchParams.set(ks[1],picks);if(ks[2])u.searchParams.set(ks[2],tb||"");u.searchParams.set("usp","pp_url");return u.toString()}catch(e){return null}}
 const formLabel=g=>g.id.startsWith("r1")?`CFP First Round: ${String(g.a).replace(/\(\d+\)\s*/,"")} vs ${String(g.b).replace(/\(\d+\)\s*/,"")}`:g.id==="s1"?"CFP Semifinal (Peach/Rose winners)":g.id==="s2"?"CFP Semifinal (Fiesta/Cotton winners)":g.bowl;
 // Picks open only for games on or after this date; earlier games and anything that has kicked off are locked.
 const PICKS_OPEN_FROM="2026-12-20";
@@ -350,6 +350,8 @@ function picksView(){
   const days=[...new Set(G.filter(g=>!R[g.id]).map(g=>g.d))];
   return `<section class="day mp"><a class="back" href="#">← Leaderboard</a><h2>Make your picks <small>Tap a team to pick it. Playoff winners move on to the next round.</small></h2>
   <label class="nm">Your name<input id="pname" type="text" autocomplete="name" placeholder="Name" value="${esc(DRAFT.name)}"></label>
+  <label class="nm"><span>Point tie-breaker <button type="button" class="info" data-info="tbinfo2" aria-expanded="false" aria-controls="tbinfo2" aria-label="About the point tie-breaker">i</button></span><input id="ptb" type="number" inputmode="numeric" min="0" max="200" step="1" placeholder="Total points in the National Championship" value="${esc(DRAFT.tb||"")}"></label>
+  <p class="tbinfo" id="tbinfo2" hidden>A point total for the National Championship game. It will be used to break ties, if needed, after the bowl season concludes.</p>
   <p class="bkhint">Your picks are saved on this device until you submit. Games before Sunday, Dec. 20 are closed, and any game that has kicked off locks.</p></section>
   ${days.map(d=>{const gs=G.filter(g=>g.d===d&&!R[g.id]);return `<section class="day"><h2>${dfmt(d)} <small>${gs.length} game${gs.length>1?"s":""}</small></h2><div class="grid">${gs.map(card).join("")}</div></section>`}).join("")}
   <div class="subbar"><span><b>${done}</b> of ${open.length} open games picked</span><button class="act hot" id="submitp">Submit picks</button></div>
@@ -449,13 +451,13 @@ const flash=t=>{const m=document.getElementById("msg");if(!m)return;m.textConten
 document.getElementById("list").addEventListener("click",e=>{const b=e.target.closest("button[data-g]");if(!b)return;snap();const id=b.dataset.g,n=b.dataset.n;if(P[id]===n)delete P[id];else P[id]=n;clean();saveDraft();render()});
 const setF=f=>{filt=f;document.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.f===f))};
 document.querySelectorAll(".seg button").forEach(b=>b.addEventListener("click",()=>{setF(b.dataset.f);try{history.replaceState(null,"",b.dataset.f==="bracket"?"#bracket":location.pathname)}catch(e){}render()}));
-document.getElementById("list").addEventListener("input",e=>{if(e.target.id==="pname"){DRAFT.name=e.target.value;saveDraft()}});
+document.getElementById("list").addEventListener("input",e=>{if(e.target.id==="pname"){DRAFT.name=e.target.value;saveDraft()}if(e.target.id==="ptb"){DRAFT.tb=e.target.value.replace(/[^\d]/g,"");saveDraft()}});
 async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(e){const a=document.createElement("textarea");a.value=t;a.style.position="fixed";a.style.opacity="0";document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand("copy")}catch(_){}a.remove();return ok}}
 document.getElementById("list").addEventListener("click",async e=>{const out=document.getElementById("subout");
   if(e.target.id==="submitp"){const name=DRAFT.name.trim();
     if(!name){out.innerHTML=`<p class="subwarn">Type your name at the top first.</p>`;document.getElementById("pname").focus();return}
-    const picks=pickText(),fu=formUrl(name,picks),win=fu?window.open(fu,"_blank"):null,ok=await copyText(name+"\n\n"+picks);
-    if(fu){out.innerHTML=`<section class="subdone"><h3>Almost done!</h3><p>The Google Form ${win?"opened in a new tab":"is ready"} with your name and picks filled in. <b>Press Submit on the form</b> to send them.</p>
+    const tb=String(DRAFT.tb||"").trim(),picks=pickText(),fu=formUrl(name,picks,tb),win=fu?window.open(fu,"_blank"):null,ok=await copyText(name+"\n\n"+picks);
+    if(fu){out.innerHTML=`<section class="subdone"><h3>Almost done!</h3><p>The Google Form ${win?"opened in a new tab":"is ready"} with your name${tb?", picks and tie-breaker":" and picks"} filled in. <b>Press Submit on the form</b> to send them.</p>
     <div class="subbtns"><a class="lnk" style="margin:0" href="${esc(fu)}" target="_blank" rel="noopener">Open the filled-in form</a></div></section>`;out.scrollIntoView({behavior:"smooth",block:"start"});return}
     out.innerHTML=`<section class="subdone"><h3>${ok?"Copied!":"Copy your picks below"}</h3><p>${ok?"Your name and picks are on your clipboard.":"Your browser blocked copying. Use the buttons below."} Paste them into the Google Form: your name in <b>Name</b> and the numbered list in <b>Picks</b>.</p>
     <div class="subbtns"><button class="act" data-copy="name">Copy name only</button><button class="act" data-copy="picks">Copy picks only</button></div>
