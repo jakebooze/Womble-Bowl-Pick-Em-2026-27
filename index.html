@@ -342,8 +342,17 @@ const formLabel=g=>g.id.startsWith("r1")?`CFP First Round: ${String(g.a).replace
 const PICKS_OPEN_FROM="2026-12-20";
 const closed=g=>g.d<PICKS_OPEN_FROM||!!R[g.id]||!!(kick(g)&&kick(g)<new Date());
 // Leaderboard as text, one line per point total, highest first: "4 Points: Kris Booze, Luke"
-function leaderText(){const by=new Map();for(const e of ranked()){if(!by.has(e.pt))by.set(e.pt,[]);by.get(e.pt).push(e.name)}
-  return [...by.keys()].sort((a,b)=>b-a).map(pt=>`${pt} Point${Math.abs(pt)===1?"":"s"}: ${by.get(pt).join(", ")}`).join("\n")}
+// One bullet per group with the same record and points, e.g.
+// "• Josh, Kris, and Luke are tied for the lead at 16-6 and 17 points"
+function leaderText(){const groups=[];
+  for(const e of ranked()){const k=e.pt+"|"+e.w+"-"+e.l,g=groups[groups.length-1];if(g&&g.k===k)g.names.push(e.name);else groups.push({k,pt:e.pt,rec:`${e.w}-${e.l}`,names:[e.name]})}
+  const nm=n=>String(n).replace(/\s*\/\s*/g," and ");
+  const list=a=>a.length<3?a.join(" and "):a.slice(0,-1).join(", ")+", and "+a[a.length-1];
+  return groups.map((g,i)=>{const many=g.names.length>1||g.names.some(n=>n.includes("/")),who=list(g.names.map(nm));
+    const at=`${g.rec} and ${g.pt} point${Math.abs(g.pt)===1?"":"s"}`;
+    if(i===0&&groups.length>1)return `• ${who} ${g.names.length>1?"are tied for the lead":many?"lead":"leads"} at ${at}`;
+    if(i===groups.length-1&&groups.length>1)return `• ${who} ${many?"hold":"holds"} the lead for the plunger at ${at}`;
+    return `• ${who} ${g.names.length>1?"are tied":many?"are":"is"} at ${at}`}).join("\n")}
 const pickText=()=>G.map((g,i)=>`${i+1}. ${formLabel(g)}: ${(!closed(g)&&P[g.id])||"No pick"}`).join("\n");
 function picksView(){
   const open=G.filter(g=>!closed(g)),done=open.filter(g=>P[g.id]).length;
