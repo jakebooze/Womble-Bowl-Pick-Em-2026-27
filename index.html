@@ -463,7 +463,12 @@ document.getElementById("list").addEventListener("click",e=>{const b=e.target.cl
 const setF=f=>{filt=f;document.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.f===f))};
 document.querySelectorAll(".seg button").forEach(b=>b.addEventListener("click",()=>{setF(b.dataset.f);try{history.replaceState(null,"",b.dataset.f==="bracket"?"#bracket":location.pathname)}catch(e){}render()}));
 document.getElementById("list").addEventListener("input",e=>{if(e.target.id==="pname"){DRAFT.name=e.target.value;saveDraft()}if(e.target.id==="ptb"){DRAFT.tb=e.target.value.replace(/[^\d]/g,"");saveDraft()}});
-async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(e){const a=document.createElement("textarea");a.value=t;a.style.position="fixed";a.style.opacity="0";document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand("copy")}catch(_){}a.remove();return ok}}
+// Copy as plain text only, so pasting takes on the font of wherever it's pasted
+function copyPlain(t){let ok=false;const a=document.createElement("textarea");a.value=t;a.setAttribute("readonly","");a.style.cssText="position:fixed;top:0;left:0;opacity:0";document.body.appendChild(a);
+  const h=e=>{e.clipboardData.setData("text/plain",t);e.preventDefault();ok=true};document.addEventListener("copy",h);
+  a.focus();a.select();a.setSelectionRange(0,t.length);try{if(document.execCommand("copy"))ok=true}catch(_){}
+  document.removeEventListener("copy",h);a.remove();return ok}
+async function copyText(t){if(navigator.clipboard&&window.isSecureContext){try{await navigator.clipboard.writeText(t);return true}catch(e){}}return copyPlain(t)}
 document.getElementById("list").addEventListener("click",async e=>{const out=document.getElementById("subout");
   if(e.target.id==="resetp"){const b=e.target;
     // two taps so nobody wipes their picks by accident
